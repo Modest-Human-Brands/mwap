@@ -1,7 +1,7 @@
 $kind: http-request
 name: 'Health check'
 description: |-
-  Readiness ping. Returns the build version and time (empty outside of a container build) and the node that answered.
+  Readiness ping. Returns the build version and time (empty outside of a container build) and the node that answered. Like every response it carries the security headers.
 order: 1000
 method: GET
 url: '{{baseUrl}}/api/health'
@@ -13,6 +13,13 @@ scripts:
     language: text/javascript
     code: |-
       pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('carries the security headers', () => {
+        const header = (name) => pm.response.headers.get(name)
+        pm.expect(header('X-Content-Type-Options')).to.eql('nosniff')
+        pm.expect(header('Referrer-Policy')).to.eql('strict-origin-when-cross-origin')
+        pm.expect(header('Strict-Transport-Security')).to.match(/max-age=\d+/)
+        for (const rule of ["frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'"]) pm.expect(header('Content-Security-Policy')).to.include(rule)
+      })
       pm.test('matches Health schema', () => pm.response.to.have.jsonSchema({
         type: 'object',
         required: ['status', 'node'],

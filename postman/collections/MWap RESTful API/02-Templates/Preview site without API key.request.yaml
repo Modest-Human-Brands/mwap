@@ -1,0 +1,36 @@
+$kind: http-request
+name: 'Preview site without API key'
+description: |-
+  Preview is not public: without x-api-key it answers 401 and renders nothing.
+order: 5600
+method: POST
+url: '{{baseUrl}}/api/site/template/preview'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "templateId": "{{templateId}}",
+      "brand": {
+        "name": "Nova Frame",
+        "logoUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737&width=64&height=64",
+        "faviconUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737",
+        "fontFamily": "Exo 2",
+        "colors": {
+          "primary": "#CD2D2D",
+          "secondary": "#1A0B0B",
+          "accent": "#FB3737",
+          "background": "#090303",
+          "text": "#FFFFFF"
+        }
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 401', () => pm.response.to.have.status(401))

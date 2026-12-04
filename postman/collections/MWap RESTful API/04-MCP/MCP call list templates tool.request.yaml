@@ -1,0 +1,34 @@
+$kind: http-request
+name: 'MCP call list templates tool'
+description: |-
+  The one tool of the server: read-only, returns the public template catalogue (id, name and category), the same templates as GET /api/site/template.
+order: 3000
+method: POST
+url: '{{baseUrl}}/mcp'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+  - key: Accept
+    value: 'application/json, text/event-stream'
+body:
+  type: json
+  content: |-
+    {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "list-templates",
+        "arguments": {}
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('lists the templates', () => {
+        const templates = JSON.parse(pm.response.json().result.content[0].text)
+        pm.expect(templates.map((t) => t.id)).to.include('portfolio-photographer-microverse')
+        templates.forEach((t) => pm.expect(t).to.include.all.keys('id', 'name', 'category'))
+      })

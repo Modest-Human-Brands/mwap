@@ -1,7 +1,11 @@
 import { z } from 'zod'
 
 export default defineEventHandler(async (event) => {
+  // Rendering costs the server, so it takes the same access as a write; checked before the body is read
+  await requireAccess(event, { cached: true })
+  await limitBody(event)
   const { templateId, brand, data, page } = parseSiteInput(await readBody(event), { page: z.string().default('home') }, { event })
+  brand.fontFamily = await resolveFontFamily(brand.fontFamily)
 
   if (!sitePage(data, page)) throw validationError([{ field: 'page', message: `Unknown page "${page}"`, code: 'invalid_value' }])
 

@@ -1,0 +1,45 @@
+$kind: http-request
+name: 'Create site with a font name without spaces'
+description: |-
+  brand.fontFamily "Exo2" is saved as "Exo 2".
+order: 9530
+method: POST
+url: '{{baseUrl}}/api/site'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
+body:
+  type: json
+  content: |-
+    {
+      "slug": "pm-font-{{$timestamp}}",
+      "templateId": "{{templateId}}",
+      "brand": {
+        "name": "Nova Frame",
+        "logoUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737&width=64&height=64",
+        "faviconUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737",
+        "fontFamily": "Exo2",
+        "colors": {
+          "primary": "#CD2D2D",
+          "secondary": "#1A0B0B",
+          "accent": "#FB3737",
+          "background": "#090303",
+          "text": "#FFFFFF"
+        }
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 201', () => pm.response.to.have.status(201))
+      pm.test('saves the family', () => pm.expect(pm.response.json().brand.fontFamily).to.eql('Exo 2'))
+      pm.collectionVariables.set('fontSlug', pm.response.json().slug)

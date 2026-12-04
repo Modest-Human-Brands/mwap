@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   const iconType = new URL(brand.faviconUrl).pathname.endsWith('.svg') || brand.faviconUrl.includes('.svg') ? 'image/svg+xml' : undefined
 
   setHeader(event, 'Content-Type', 'application/manifest+json')
-  setHeader(event, 'Cache-Control', 's-maxage=60, stale-while-revalidate=300')
+  setHeader(event, 'Cache-Control', PUBLIC_SITE_CACHE)
   return {
     name: brand.name,
     short_name: brand.name.slice(0, 12),

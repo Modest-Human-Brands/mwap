@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { linkSchema, page, slot, image, longText, video, publicHttpsUrl } from '~~/templates/_shared/schema'
+import { linkSchema, page, slot, image, longText, video, publicHttpsUrl, webUrl, linkUrl } from '~~/templates/_shared/schema'
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected a date such as 2026-03-02')
 const isoDateTime = z.iso.datetime({ offset: true })
@@ -146,7 +146,7 @@ export const liveSchema = z.strictObject({
   timeZone: z.string().max(60),
   timeZoneLabel: z.string().max(10),
   schedule: z.array(z.strictObject({ startsAt: isoDateTime, title: z.string() })).max(6),
-  replays: z.array(z.strictObject({ title: z.string(), thumbnailUrl: image(), url: z.url() })).max(8),
+  replays: z.array(z.strictObject({ title: z.string(), thumbnailUrl: image(), url: linkUrl() })).max(8),
 })
 
 const unique = (items: { slug: string }[]) => new Set(items.map(({ slug }) => slug)).size === items.length
@@ -156,7 +156,7 @@ export const microverseDataSchema = z
   .strictObject({
     seo: z.object({
       ogImage: image(),
-      canonicalUrl: z.url(),
+      canonicalUrl: webUrl(),
       keywords: z.array(z.string()).optional(),
     }),
     navigation: z.array(linkSchema).min(1).max(6),
@@ -164,7 +164,7 @@ export const microverseDataSchema = z
       email: z.email(),
       phone: z.string().max(40).optional(),
       links: z
-        .array(z.strictObject({ label: z.string(), url: z.url() }))
+        .array(z.strictObject({ label: z.string(), url: linkUrl() }))
         .max(6)
         .optional(),
       // Where the Book a Session form is relayed to by the service; without it the form opens a mailto link

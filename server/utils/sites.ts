@@ -26,9 +26,10 @@ const seeds: Record<string, SitePayload> = {
 const storage = () => useStorage('sites')
 const key = (slug: string) => `${slug}.json`
 
-// Sites stored before custom domains and organizations existed have no `domains` or `orgId`; sites stored under an earlier template id get the current one
+// Sites stored before custom domains and organizations existed have no `domains` or `orgId`; sites stored under an earlier template id get the current one,
+// and an unsafe URL stored before schemes were restricted is not handed out
 function withDomains(site: SitePayload): SitePayload {
-  return { ...site, templateId: canonicalTemplateId(site.templateId), domains: site.domains ?? [], orgId: site.orgId ?? DEFAULT_ORG_ID }
+  return { ...site, brand: withSafeUrls(site.brand), data: withSafeUrls(site.data), templateId: canonicalTemplateId(site.templateId), domains: site.domains ?? [], orgId: site.orgId ?? DEFAULT_ORG_ID }
 }
 
 // Precedence: saved through the API, then a published Notion row, then the built-in example

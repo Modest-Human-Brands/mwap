@@ -1,0 +1,21 @@
+$kind: http-request
+name: 'Delete site with a font name without spaces'
+description: |-
+  Removes the site of the font request.
+order: 9540
+method: DELETE
+url: '{{baseUrl}}/api/site/{{fontSlug}}'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 204', () => pm.response.to.have.status(204))

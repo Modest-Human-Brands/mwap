@@ -1,0 +1,54 @@
+$kind: http-request
+name: 'Create site with unsafe URL schemes'
+description: |-
+  A logo and a contact link with a javascript: URL are rejected with 400; nothing is stored.
+order: 9500
+method: POST
+url: '{{baseUrl}}/api/site'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
+body:
+  type: json
+  content: |-
+    {
+      "slug": "pm-unsafe-{{$timestamp}}",
+      "templateId": "portfolio-photographer-microverse",
+      "brand": {
+        "name": "Nova Frame",
+        "logoUrl": "javascript:alert(1)",
+        "faviconUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737",
+        "fontFamily": "Exo 2",
+        "colors": {
+          "primary": "#CD2D2D",
+          "secondary": "#1A0B0B",
+          "accent": "#FB3737",
+          "background": "#090303",
+          "text": "#FFFFFF"
+        }
+      },
+      "data": {
+        "contact": {
+          "links": [
+            {
+              "label": "Instagram",
+              "url": "javascript:alert(1)"
+            }
+          ]
+        }
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => pm.response.to.have.status(400))
+      pm.test('names every unsafe field', () => pm.expect(pm.response.json().data.errors.map((e) => e.field)).to.include.members(['brand.logoUrl','data.contact.links.0.url']))

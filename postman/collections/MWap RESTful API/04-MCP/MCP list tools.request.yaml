@@ -23,6 +23,7 @@ scripts:
     language: text/javascript
     code: |-
       pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('does not expose the sample tool', () => pm.expect(pm.response.json().result.tools.map((t) => t.name)).to.not.include('test'))
       pm.test('lists at least one tool with an input schema', () => {
         const { tools } = pm.response.json().result
         pm.expect(tools).to.be.an('array').that.is.not.empty

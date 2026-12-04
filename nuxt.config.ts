@@ -101,6 +101,15 @@ export default defineNuxtConfig({
     },
   },
   routeRules: {
+    // Security headers of every response. frame-ancestors keeps other sites from framing a tenant page
+    '/**': {
+      headers: {
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'strict-transport-security': 'max-age=31536000',
+        'content-security-policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+      },
+    },
     '/': { ssr: true },
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/templates/**': { cors: true, headers: { 'cache-control': 'public, max-age=3600' } },
@@ -122,6 +131,8 @@ export default defineNuxtConfig({
     mwap: {
       private: {
         apiKey: '',
+        // Data source of the Notion Organization database, which says who may act for an organization; "sample" for built-in test ones
+        orgNotionDbId: '',
         sitesDir: './data/sites',
       },
     },

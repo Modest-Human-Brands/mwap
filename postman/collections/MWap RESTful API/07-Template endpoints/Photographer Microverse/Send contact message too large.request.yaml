@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Send contact message too large'
+description: |-
+  A relayed form above 10 MB answers 413; nothing is relayed.
+order: 2150
+method: POST
+url: '{{baseUrl}}/api/site/{{microverseFormsSlug}}/contact'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {"name": "Sam Example", "email": "sam@example.com", "message": "{{oversizedMessage}}"}
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.variables.set('oversizedMessage', 'x'.repeat(11 * 1024 * 1024))
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 413', () => pm.response.to.have.status(413))

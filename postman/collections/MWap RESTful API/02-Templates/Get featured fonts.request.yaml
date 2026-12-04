@@ -1,0 +1,16 @@
+$kind: http-request
+name: 'Get featured fonts'
+description: |-
+  Without q: the featured families, offered first by a brand picker.
+order: 1110
+method: GET
+url: '{{baseUrl}}/api/fonts'
+headers:
+  - key: Accept
+    value: 'application/json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('offers Exo 2 and Oxanium', () => pm.expect(pm.response.json().map((f) => f.family)).to.include.members(['Exo 2', 'Oxanium']))

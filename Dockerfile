@@ -14,18 +14,25 @@ COPY . .
 
 ENV NITRO_PRESET=bun
 
+ARG SITE_URL
+ENV NUXT_MWAP_PUBLIC_SITE_URL=$SITE_URL
+
 RUN bun run build
 
 FROM oven/bun:1-alpine AS runner
 
 ARG VERSION
 ARG BUILD_TIME
+ARG SITE_URL
 
 WORKDIR /app
 
 COPY --from=builder --chown=bun:bun /app/.output ./.output
 
 ENV NODE_ENV=production
+# Read at runtime, so a container can be given another URL without a new build
+ENV NUXT_PUBLIC_SITE_URL=$SITE_URL
+ENV NUXT_SITE_URL=$SITE_URL
 ENV NUXT_META_VERSION=$VERSION
 ENV NUXT_META_BUILD_TIME=$BUILD_TIME
 

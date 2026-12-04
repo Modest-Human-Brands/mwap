@@ -17,26 +17,11 @@ response:
         "result": {
           "tools": [
             {
-              "name": "test",
-              "title": "Test",
-              "description": "A simple test tool",
+              "name": "list-templates",
+              "description": "Lists the templates a site can be created from",
               "inputSchema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
                 "type": "object",
-                "properties": {
-                  "message": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "message"
-                ]
-              },
-              "execution": {
-                "taskSupport": "forbidden"
-              },
-              "_meta": {
-                "filename": "test.ts"
+                "properties": {}
               }
             }
           ]

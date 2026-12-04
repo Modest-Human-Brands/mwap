@@ -1,7 +1,7 @@
 $kind: http-request
 name: 'Get site'
 description: |-
-  The stored site: template id, brand, optional `googleAnalyticsId` (absent when the site has no analytics) and template payload in the fixed slot shape. This is what the website renders from. Cached at the edge for 60 seconds. The site may come from the API, from the Notion database or from the built-in example; the response looks the same. 404 when no source has the slug, 503 when the Notion source is unreachable and has no cached copy.
+  The stored site: template id, brand, optional `googleAnalyticsId` (absent when the site has no analytics) and template payload in the fixed slot shape. This is what the website renders from. Cached at the edge for 30 seconds, then served stale for at most 30 more while it refreshes. The site may come from the API, from the Notion database or from the built-in example; the response looks the same. 404 when no source has the slug, 503 when the Notion source is unreachable and has no cached copy.
 order: 2000
 method: GET
 url: '{{baseUrl}}/api/site/:slug'
@@ -16,7 +16,7 @@ scripts:
     language: text/javascript
     code: |-
       pm.test('status is 200', () => pm.response.to.have.status(200))
-      pm.test('is cacheable at the edge', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('s-maxage=60, stale-while-revalidate=300'))
+      pm.test('is cacheable at the edge', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('s-maxage=30, stale-while-revalidate=30'))
       pm.test('matches Site schema', () => pm.response.to.have.jsonSchema({
         type: 'object',
         required: ['slug', 'orgId', 'templateId', 'brand', 'domains', 'data', 'updatedAt'],

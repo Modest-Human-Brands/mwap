@@ -1,7 +1,7 @@
 $kind: http-request
 name: 'Send contact message'
 description: |-
-  Book a Session. Public. Checks the body and relays it to the bookingEndpoint of the site: 202 means the receiver accepted it; MWap stores nothing. Body: name (1 to 120 characters), email, message (1 to 4000), optional phone (at most 40) and company (at most 120). Same relay as the other portfolio templates with a booking endpoint.
+  Book a Session. Public. Checks the body and relays it to the bookingEndpoint of the site: 202 means the receiver accepted it; MWap stores nothing. Body: name (1 to 120 characters), email, message (1 to 4000), optional phone (at most 40) and company (at most 120). Same relay as the other portfolio templates with a booking endpoint. Limited to 5 a minute per visitor and site and 30 a minute per site (429 with Retry-After).
 order: 2100
 method: POST
 url: '{{baseUrl}}/api/site/:slug/contact'

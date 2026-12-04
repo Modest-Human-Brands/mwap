@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { linkSchema, page, slot, image, longText } from '~~/templates/_shared/schema'
+import { linkSchema, page, slot, image, longText, webUrl } from '~~/templates/_shared/schema'
 
 const closingSlotSchema = slot({
   eyebrow: z.string(),
@@ -104,7 +104,7 @@ export const testimonialSlotSchema = slot({
 export const editorialDataSchema = z.strictObject({
   seo: z.object({
     ogImage: image(),
-    canonicalUrl: z.url(),
+    canonicalUrl: webUrl(),
     keywords: z.array(z.string()).optional(),
   }),
   navigation: z.array(linkSchema).min(1).max(6),
@@ -112,7 +112,7 @@ export const editorialDataSchema = z.strictObject({
   contact: z.strictObject({
     email: z.email(),
     phone: z.string().optional(),
-    bookingEndpoint: z.url().optional(),
+    bookingEndpoint: webUrl().optional(),
   }),
   pages: z.strictObject({
     home: page('Home', {

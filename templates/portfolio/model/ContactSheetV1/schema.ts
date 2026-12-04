@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { linkSchema, page, slot, image, longText } from '~~/templates/_shared/schema'
+import { linkSchema, page, slot, image, longText, webUrl } from '~~/templates/_shared/schema'
 
 export const coverSlotSchema = slot({
   title: z.string(),
@@ -71,14 +71,14 @@ export const footerSlotSchema = slot({
 export const contactSheetDataSchema = z.strictObject({
   seo: z.object({
     ogImage: image(),
-    canonicalUrl: z.url(),
+    canonicalUrl: webUrl(),
     keywords: z.array(z.string()).optional(),
   }),
   navigation: z.array(linkSchema).max(6),
   // Booking email, and where the booking forms POST to (without it they open a mailto link)
   contact: z.strictObject({
     email: z.email(),
-    bookingEndpoint: z.url().optional(),
+    bookingEndpoint: webUrl().optional(),
   }),
   pages: z.strictObject({
     home: page('Home', { cover: coverSlotSchema, index: indexSlotSchema, sheet: sheetSlotSchema, compCard: compCardSlotSchema, booking: bookingSlotSchema, footer: footerSlotSchema }),

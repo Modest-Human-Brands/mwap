@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3'
 
-/** What a template read is cached as: public like the site page itself */
-export const TEMPLATE_READ_CACHE = 's-maxage=60, stale-while-revalidate=300'
+/** What a public read of a site is cached as. Short, so an edit shows within about a minute */
+export const PUBLIC_SITE_CACHE = 's-maxage=30, stale-while-revalidate=30'
 
 /**
  * The site of a template route (/api/site/:slug/...). A site whose template does not own the route answers 404, exactly like an
@@ -16,5 +16,5 @@ export async function requireTemplateSite(event: H3Event, templateIds: readonly 
 
 /** A template read: the site is public, so is the answer */
 export function cacheTemplateRead(event: H3Event) {
-  setHeader(event, 'Cache-Control', TEMPLATE_READ_CACHE)
+  setHeader(event, 'Cache-Control', PUBLIC_SITE_CACHE)
 }

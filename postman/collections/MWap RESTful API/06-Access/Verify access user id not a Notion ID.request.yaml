@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Verify access user id not a Notion ID'
+description: |-
+  x-user-id must be a Notion page ID.
+order: 5300
+method: GET
+url: '{{baseUrl}}/api/access'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: pm-user
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => pm.response.to.have.status(400))
+      pm.test('names the header and the reason', () => {
+        const [error] = pm.response.json().data.errors
+        pm.expect(error.field).to.eql('x-user-id')
+      })

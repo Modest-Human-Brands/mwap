@@ -42,29 +42,19 @@ function readDomains(property?: Property): string[] {
   return raw.map((d) => d.trim().toLowerCase()).filter(Boolean)
 }
 
-const slugify = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
-
-/** Organization of a row: its `Organization` relation, as the slugified title of the related page */
-async function readOrgId(property: Property | undefined, titles: Map<string, Promise<string>>): Promise<string> {
+/** Organization of a row: the Id of the page its `Organization` relation points to */
+async function readOrgId(property: Property | undefined, ids: Map<string, Promise<string>>): Promise<string> {
   const relatedId = property?.type === 'relation' ? property.relation[0]?.id : undefined
   if (!relatedId) return DEFAULT_ORG_ID
 
   // One lookup per organization and refresh, however many rows point at it
-  if (!titles.has(relatedId)) {
-    titles.set(
+  if (!ids.has(relatedId)) {
+    ids.set(
       relatedId,
-      notion.pages.retrieve({ page_id: relatedId }).then((related) => {
-        const title = 'properties' in related ? Object.values(related.properties).find((p) => p.type === 'title') : undefined
-        return slugify(title?.type === 'title' ? text(title.title) : '') || DEFAULT_ORG_ID
-      })
+      notion.pages.retrieve({ page_id: relatedId }).then((related) => ('properties' in related ? organizationIdOf(related as PageObjectResponse) : DEFAULT_ORG_ID))
     )
   }
-  return titles.get(relatedId)!
+  return ids.get(relatedId)!
 }
 
 async function pageBlocks(pageId: string): Promise<BlockObjectResponse[]> {

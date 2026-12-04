@@ -11,7 +11,7 @@ response:
     - key: Content-Type
       value: 'application/json'
     - key: Cache-Control
-      value: 's-maxage=60, stale-while-revalidate=300'
+      value: 's-maxage=30, stale-while-revalidate=30'
   body:
     type: json
     content: |-

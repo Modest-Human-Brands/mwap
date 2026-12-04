@@ -1,15 +1,8 @@
 const pic = (seed: string, width: number, height: number) => `https://picsum.photos/seed/${seed}/${width}/${height}`
 // A public sample clip that allows cross-origin use (the hero shader needs it); replace with your own reels
 const reel = () => 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
-// Neutral client marks drawn inline (no request): a shape on a dark ground, shown on the white discs of the film strip
-const SHAPES: Record<string, string> = {
-  hexagon: '<path d="M32 6l22 13v26L32 58 10 45V19z"/>',
-  triangle: '<path d="M32 8l24 44H8z"/>',
-  'circle-dot': '<circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="6" fill="#fff"/>',
-  diamond: '<path d="M32 6l26 26-26 26L6 32z"/>',
-  shield: '<path d="M32 6l22 8v16c0 14-9 24-22 28C19 54 10 44 10 30V14z"/>',
-}
-const logo = (shape: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#111">${SHAPES[shape]}</svg>`)}`
+// Neutral client marks by URL: a dark shape, shown on the white discs of the film strip
+const logo = (shape: string) => `https://api.iconify.design/lucide/${shape}.svg?color=%23111111&width=64&height=64`
 
 const photo = (slug: string, title: string, category: string, ratio: number, width: number, height: number, gallery: boolean, featured: number | null, description?: string) => ({
   slug,

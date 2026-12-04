@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Verify access unknown organization'
+description: |-
+  An organization that does not exist is 404.
+order: 5200
+method: GET
+url: '{{baseUrl}}/api/access'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: pm-no-such-org
+  - key: x-user-id
+    value: '{{userId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => pm.response.to.have.status(404))
+      pm.test('names the header and the reason', () => {
+        const [error] = pm.response.json().data.errors
+        pm.expect(error.field).to.eql('x-org-id')
+        pm.expect(error.code).to.eql('organization_not_found')
+      })

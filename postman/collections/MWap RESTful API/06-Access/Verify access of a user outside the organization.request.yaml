@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Verify access of a user outside the organization'
+description: |-
+  A correct key and organization with a user who is not one of its members is 403 not_a_member.
+order: 5000
+method: GET
+url: '{{baseUrl}}/api/access'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{outsiderUserId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 403', () => pm.response.to.have.status(403))
+      pm.test('names the header and the reason', () => {
+        const [error] = pm.response.json().data.errors
+        pm.expect(error.field).to.eql('x-user-id')
+        pm.expect(error.code).to.eql('not_a_member')
+      })

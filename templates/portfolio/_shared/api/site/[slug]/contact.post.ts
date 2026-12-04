@@ -1,11 +1,7 @@
 import { z } from 'zod'
 import { requireTemplateSite } from '~~/server/utils/template-site'
 import { relayForm } from '~~/server/utils/form-relay'
-import { developerTemplates } from '~~/templates/portfolio/developer'
-import { photographerTemplates } from '~~/templates/portfolio/photographer'
-
-// The portfolio templates whose data.contact has a bookingEndpoint; the others (model, psychiatrist) post to it from the browser
-const OWNER = [...developerTemplates, ...photographerTemplates].map(({ id }) => id)
+import { RELAY_TEMPLATE_IDS } from '~~/server/utils/public-site'
 
 const bodySchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
@@ -16,6 +12,6 @@ const bodySchema = z.strictObject({
 })
 
 export default defineEventHandler(async (event) => {
-  const site = await requireTemplateSite(event, OWNER)
+  const site = await requireTemplateSite(event, RELAY_TEMPLATE_IDS)
   return relayForm(event, { schema: bodySchema, endpoint: (site.data as { contact?: { bookingEndpoint?: string } }).contact?.bookingEndpoint, kind: 'contact', slug: site.slug })
 })

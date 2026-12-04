@@ -3,6 +3,7 @@ import { z } from 'zod'
 // The payload of a template lives next to it
 import { contactSheetDataSchema } from '../../templates/portfolio/model/ContactSheetV1/schema'
 import { signalDataSchema } from '../../templates/portfolio/developer/SignalV1/schema'
+import { webUrl } from '../../templates/_shared/schema'
 import { microverseDataSchema } from '../../templates/portfolio/photographer/MicroverseV1/schema'
 import { editorialDataSchema } from '../../templates/portfolio/psychiatrist/EditorialV1/schema'
 
@@ -20,8 +21,8 @@ export const slugSchema = z
 /** Shared by every template */
 export const brandSchema = z.object({
   name: z.string().min(1),
-  logoUrl: z.url(),
-  faviconUrl: z.url(),
+  logoUrl: webUrl(),
+  faviconUrl: webUrl(),
   fontFamily,
   colors: z.object({
     primary: hexColor,

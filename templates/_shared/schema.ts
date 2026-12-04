@@ -7,6 +7,15 @@ export const linkSchema = z.strictObject({
   href,
 })
 
+// z.url() has already refused what is not a URL; canParse keeps the refinement from throwing on it
+const urlOf = (protocol: RegExp, message: string) => z.url().refine((value) => URL.canParse(value) && protocol.test(new URL(value).protocol), { message })
+
+/** A URL the site loads or posts to from the browser (media, logos, canonical, form endpoints): http or https only */
+export const webUrl = () => urlOf(/^https?:$/, 'Use an http or https URL')
+
+/** A URL a visitor follows: http, https, mailto or tel. Never javascript, data or another scheme that runs or embeds content */
+export const linkUrl = () => urlOf(/^(https?|mailto|tel):$/, 'Use an http, https, mailto or tel URL')
+
 const PRIVATE_HOST = /^(localhost|.*\.(localhost|local|internal|lan|home|corp))$/i
 const PRIVATE_V4 = /^(0\.|10\.|127\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/
 
@@ -16,7 +25,8 @@ export const publicHttpsUrl = () =>
     (value) => {
       try {
         const url = new URL(value)
-        const host = url.hostname.replace(/^\[|\]$/g, '')
+        // A trailing dot names the same host: "localhost." is localhost
+        const host = url.hostname.replace(/^\[|\]$/g, '').replace(/\.+$/, '')
         if (url.protocol !== 'https:' || url.username || url.password) return false
         if (PRIVATE_HOST.test(host) || PRIVATE_V4.test(host)) return false
         // IPv6 literals (loopback, unique local, link-local, mapped addresses) and bare numbers are never public hosts here
@@ -32,8 +42,8 @@ export const publicHttpsUrl = () =>
  * Hints for an editor. They travel in the JSON Schema of the template: `title` labels a page or a slot, `widget` says how a
  * string is edited. A string without a widget is a single line; a URL is a link. Media is edited by URL: the service stores no files.
  */
-export const image = () => z.url().meta({ widget: 'image' })
-export const video = () => z.url().meta({ widget: 'video' })
+export const image = () => webUrl().meta({ widget: 'image' })
+export const video = () => webUrl().meta({ widget: 'video' })
 export const longText = () => z.string().meta({ widget: 'textarea' })
 
 const humanize = (key: string) => {

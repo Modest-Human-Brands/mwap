@@ -1,6 +1,6 @@
 import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching'
 import { registerRoute } from 'workbox-routing'
-import { NetworkFirst, StaleWhileRevalidate, CacheFirst } from 'workbox-strategies'
+import { NetworkFirst, NetworkOnly, CacheFirst } from 'workbox-strategies'
 import { onNotificationClick, onPush } from './sw-push'
 
 declare let self: ServiceWorkerGlobalScope & { __WB_MANIFEST: unknown[] }
@@ -28,14 +28,21 @@ registerRoute(
   })
 )
 
-// 2) JSON API
+// 2) JSON API: fresh from the network, the cache only answers when that fails. A request with an API key is never cached
+const isApi = (url: URL) => url.origin === self.location.origin && url.pathname.startsWith('/api/')
+
+registerRoute(({ url, request }) => isApi(url) && request.headers.has('x-api-key'), new NetworkOnly())
+
 registerRoute(
-  ({ url }) => url.pathname.startsWith('/api'),
-  new StaleWhileRevalidate({
-    cacheName: 'api-cache',
+  ({ url }) => isApi(url),
+  new NetworkFirst({
+    cacheName: 'public-api-cache',
     plugins: [],
   })
 )
+
+// The cache of earlier versions answered stale first and could hold answers to requests with a key
+self.addEventListener('activate', (event) => event.waitUntil(caches.delete('api-cache')))
 
 // 3) Static assets
 registerRoute(

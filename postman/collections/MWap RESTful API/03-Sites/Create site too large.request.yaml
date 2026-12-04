@@ -1,0 +1,31 @@
+$kind: http-request
+name: 'Create site too large'
+description: |-
+  A create or replace body above 10 MB answers 413; nothing is stored.
+order: 9520
+method: POST
+url: '{{baseUrl}}/api/site'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
+body:
+  type: json
+  content: |-
+    {"slug": "pm-too-large", "templateId": "{{templateId}}", "padding": "{{oversizedPadding}}"}
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.variables.set('oversizedPadding', 'x'.repeat(11 * 1024 * 1024))
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 413', () => pm.response.to.have.status(413))

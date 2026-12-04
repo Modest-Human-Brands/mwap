@@ -6,6 +6,12 @@ order: 4400
 method: POST
 url: '{{baseUrl}}/api/site/template/preview'
 headers:
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
   - key: Accept
     value: 'application/json'
   - key: Content-Type

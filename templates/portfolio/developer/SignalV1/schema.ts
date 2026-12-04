@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { linkSchema, page, slot, image, longText, video, publicHttpsUrl } from '~~/templates/_shared/schema'
+import { linkSchema, page, slot, image, longText, video, publicHttpsUrl, webUrl, linkUrl } from '~~/templates/_shared/schema'
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected a date such as 2026-03-02')
 const labelled = <T extends z.ZodRawShape>(shape: T) => z.strictObject({ eyebrow: z.string(), title: z.string(), ...shape })
@@ -74,7 +74,7 @@ export const careerSlotSchema = slot({
       coursework: z.array(z.string()).max(8),
       relevance: longText(),
     }),
-    certificates: z.array(z.strictObject({ name: z.string(), issuer: z.string(), year: z.string(), credentialId: z.string().optional(), url: z.url().optional() })).max(6),
+    certificates: z.array(z.strictObject({ name: z.string(), issuer: z.string(), year: z.string(), credentialId: z.string().optional(), url: linkUrl().optional() })).max(6),
   }),
   hackathons: labelled({
     items: z
@@ -85,7 +85,7 @@ export const careerSlotSchema = slot({
           name: z.string(),
           description: z.string(),
           stack: z.array(z.string()).min(1).max(6),
-          url: z.url().optional(),
+          url: linkUrl().optional(),
         })
       )
       .max(6),
@@ -94,15 +94,15 @@ export const careerSlotSchema = slot({
     // The banner above the lists: a title, a profile link and up to three figures
     maintainer: z.strictObject({
       title: z.string(),
-      url: z.url().optional(),
+      url: linkUrl().optional(),
       stats: z
         .array(z.strictObject({ value: z.string(), label: z.string() }))
         .min(1)
         .max(3),
     }),
     // "action" is the label of the link button, such as "PR →"
-    contributions: z.array(z.strictObject({ name: z.string(), description: z.string(), action: z.string(), url: z.url().optional() })).max(6),
-    writing: z.array(z.strictObject({ title: z.string(), meta: z.string(), action: z.string(), url: z.url().optional() })).max(6),
+    contributions: z.array(z.strictObject({ name: z.string(), description: z.string(), action: z.string(), url: linkUrl().optional() })).max(6),
+    writing: z.array(z.strictObject({ title: z.string(), meta: z.string(), action: z.string(), url: linkUrl().optional() })).max(6),
   }),
 })
 
@@ -132,7 +132,7 @@ export const projectSchema = z.strictObject({
   version: z.string(),
   updated: isoDate,
   status: z.string(),
-  url: z.url(),
+  url: linkUrl(),
   overview: longText(),
   capabilities: z
     .array(z.strictObject({ title: z.string(), text: longText() }))
@@ -148,14 +148,14 @@ export const projectSchema = z.strictObject({
 export const signalDataSchema = z.strictObject({
   seo: z.object({
     ogImage: image(),
-    canonicalUrl: z.url(),
+    canonicalUrl: webUrl(),
     keywords: z.array(z.string()).optional(),
   }),
   navigation: z.array(linkSchema).min(1).max(6),
   contact: z.strictObject({
     email: z.email(),
     links: z
-      .array(z.strictObject({ label: z.string(), url: z.url() }))
+      .array(z.strictObject({ label: z.string(), url: linkUrl() }))
       .max(6)
       .optional(),
     // Where the contact form (messages) and the newsletter form (subscriptions) are relayed to by the service; without them the forms answer 422

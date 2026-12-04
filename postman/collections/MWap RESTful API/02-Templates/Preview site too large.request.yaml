@@ -1,0 +1,31 @@
+$kind: http-request
+name: 'Preview site too large'
+description: |-
+  A preview body above 10 MB answers 413 before it is validated or rendered.
+order: 5700
+method: POST
+url: '{{baseUrl}}/api/site/template/preview'
+headers:
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {"templateId": "{{templateId}}", "padding": "{{oversizedPadding}}"}
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.variables.set('oversizedPadding', 'x'.repeat(11 * 1024 * 1024))
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 413', () => pm.response.to.have.status(413))

@@ -1,0 +1,24 @@
+$kind: http-request
+name: 'Get site hides form endpoints'
+description: |-
+  The public read of a site whose forms are relayed never shows where they go.
+order: 2030
+method: GET
+url: '{{baseUrl}}/api/site/:slug'
+pathVariables:
+  - key: slug
+    value: '{{formsSlug}}'
+headers:
+  - key: Accept
+    value: 'application/json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('omits the form endpoints', () => {
+        const { contact } = pm.response.json().data
+        pm.expect(contact).to.not.have.property('bookingEndpoint')
+        pm.expect(contact).to.not.have.property('newsletterEndpoint')
+        pm.expect(contact).to.have.property('email')
+      })

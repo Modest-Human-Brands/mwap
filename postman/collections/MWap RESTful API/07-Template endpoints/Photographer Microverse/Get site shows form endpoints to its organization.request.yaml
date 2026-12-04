@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Get site shows form endpoints to its organization'
+description: |-
+  The same read with the access headers of the owning organization includes the endpoint, so an editor can keep it.
+order: 2020
+method: GET
+url: '{{baseUrl}}/api/site/:slug'
+pathVariables:
+  - key: slug
+    value: '{{microverseFormsSlug}}'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('includes the endpoint', () => pm.expect(pm.response.json().data.contact.bookingEndpoint).to.eql('https://postman-echo.com/post'))

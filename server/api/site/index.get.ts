@@ -13,8 +13,9 @@ export default defineEventHandler(async (event) => {
   const { limit, offset } = parsed.data
 
   // The list is not public: it is the caller's own organization's, and nobody else's
-  const { orgId: org } = requireAccess(event)
-  if (parsed.data.org && parsed.data.org !== org) throw createError({ statusCode: 403, statusMessage: 'Forbidden', message: 'A list can only be read for the organization of x-org-id' })
+  const { orgId: org } = await requireAccess(event)
+  if (parsed.data.org && parsed.data.org !== org && parsed.data.org !== getHeader(event, 'x-org-id')?.trim())
+    throw createError({ statusCode: 403, statusMessage: 'Forbidden', message: 'A list can only be read for the organization of x-org-id' })
   setHeader(event, 'Cache-Control', 'no-store')
 
   const sites = (await listSites()).filter((site) => site.orgId === org)

@@ -1,0 +1,49 @@
+$kind: http-request
+name: 'Create site with unsafe form endpoint scheme'
+description: |-
+  The model template posts to bookingEndpoint from the browser and uses it as the form action, so it must be http or https.
+order: 9510
+method: POST
+url: '{{baseUrl}}/api/site'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
+body:
+  type: json
+  content: |-
+    {
+      "slug": "pm-unsafe-form-{{$timestamp}}",
+      "templateId": "portfolio-model-contact-sheet",
+      "brand": {
+        "name": "Nova Frame",
+        "logoUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737&width=64&height=64",
+        "faviconUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737",
+        "fontFamily": "Exo 2",
+        "colors": {
+          "primary": "#CD2D2D",
+          "secondary": "#1A0B0B",
+          "accent": "#FB3737",
+          "background": "#090303",
+          "text": "#FFFFFF"
+        }
+      },
+      "data": {
+        "contact": {
+          "bookingEndpoint": "javascript:alert(1)"
+        }
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => pm.response.to.have.status(400))
+      pm.test('names every unsafe field', () => pm.expect(pm.response.json().data.errors.map((e) => e.field)).to.include.members(['data.contact.bookingEndpoint']))

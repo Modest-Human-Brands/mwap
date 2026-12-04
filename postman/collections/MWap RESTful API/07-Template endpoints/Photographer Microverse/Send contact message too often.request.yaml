@@ -1,0 +1,38 @@
+$kind: http-request
+name: 'Send contact message too often'
+description: |-
+  More than 5 relayed messages a minute from one visitor to one site answer 429 with Retry-After; nothing more is relayed. The visitor is the one the proxy names in X-Forwarded-For, which this request sets itself.
+order: 2140
+method: POST
+url: '{{baseUrl}}/api/site/:slug/contact'
+pathVariables:
+  - key: slug
+    value: '{{microverseFormsSlug}}'
+headers:
+  - key: X-Forwarded-For
+    value: '203.0.113.7'
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "name": "Sam Example",
+      "email": "sam@example.com",
+      "message": "I would like a quote for a product shoot."
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const url = pm.variables.get('baseUrl') + '/api/site/' + pm.collectionVariables.get('microverseFormsSlug') + '/contact'
+      for (let i = 0; i < 5; i++) {
+        await pm.sendRequest({ url, method: 'POST', header: { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.7' }, body: { mode: 'raw', raw: JSON.stringify({"name":"Sam Example","email":"sam@example.com","message":"I would like a quote for a product shoot."}) } })
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 429', () => pm.response.to.have.status(429))
+      pm.test('says when to try again', () => pm.expect(Number(pm.response.headers.get('Retry-After'))).to.be.within(1, 60))
