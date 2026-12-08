@@ -7,6 +7,7 @@
 //   bun run thumbnails                   every template
 //   bun run thumbnails <template id>     one template
 import { mkdir, writeFile } from 'node:fs/promises'
+import { FetchError, ofetch } from 'ofetch'
 import { chromium } from 'playwright-core'
 
 const BASE_URL = process.env.THUMBNAIL_BASE_URL ?? 'http://localhost:3000'
@@ -56,13 +57,13 @@ const browser = await chromium.launch({ channel: process.platform === 'win32' ? 
 
 try {
   for (const templateId of ids) {
-    const response = await fetch(`${BASE_URL}/api/site/template/preview`, {
+    const { html } = await ofetch<{ html: string }>('/api/site/template/preview', {
+      baseURL: BASE_URL,
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ templateId, brand: brands[templateId] }),
+      body: { templateId, brand: brands[templateId] },
+    }).catch((error: unknown) => {
+      throw new Error(`${templateId}: preview answered ${error instanceof FetchError ? error.status : error}`)
     })
-    if (!response.ok) throw new Error(`${templateId}: preview answered ${response.status}`)
-    const { html } = (await response.json()) as { html: string }
 
     const page = await browser.newPage({ viewport: SIZE })
     await page.setContent(html, { waitUntil: 'networkidle' })

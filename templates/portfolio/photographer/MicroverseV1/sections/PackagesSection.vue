@@ -33,8 +33,7 @@ function onScroll() {
           <p class="sub">{{ pack.subtitle }}</p>
         </div>
         <p class="price">
-          <span class="amount">{{ pack.price }}</span
-          ><span class="unit">/ {{ pack.unit }}</span>
+          <span class="amount">{{ pack.price }}</span><span class="unit">/ {{ pack.unit }}</span>
         </p>
         <button type="button" class="cta" @click="open?.(`I am interested in the ${pack.title}.`)">{{ slotContent.ctaLabel }}</button>
         <ul class="features">
