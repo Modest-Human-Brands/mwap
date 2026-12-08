@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.0.16
+
+[compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.15...v0.0.16)
+
+### 🚀 Enhancements
+
+- Add new social media icons and update existing components ([6230039](https://github.com/Modest-Human-Brands/mwap/commit/6230039))
+- Implement body size limit and relay rate limiting ([c4dbcab](https://github.com/Modest-Human-Brands/mwap/commit/c4dbcab))
+- Enhance access control and authentication handling across API routes ([d80aec1](https://github.com/Modest-Human-Brands/mwap/commit/d80aec1))
+
+### 🏡 Chore
+
+- Update dependencies and improve thumbnail generation script ([b48ac1d](https://github.com/Modest-Human-Brands/mwap/commit/b48ac1d))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.15
 
 [compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.14...v0.0.15)
