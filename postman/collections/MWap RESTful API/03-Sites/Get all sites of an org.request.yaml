@@ -29,7 +29,7 @@ scripts:
       pm.test('lists only the organization', () => {
         const { results, pagination } = pm.response.json()
         pm.expect(results.length).to.be.above(0)
-        pm.expect(results.every((s) => s.orgId === pm.collectionVariables.get('orgId'))).to.eql(true)
+        pm.expect(results.every((s) => s.orgId === pm.collectionVariables.get('orgSlug'))).to.eql(true)
         pm.expect(pagination.total).to.eql(results.length)
       })
       pm.test('includes the created site, not the seeded one', () => {

@@ -109,7 +109,7 @@ scripts:
           updatedAt: { type: 'string' }
         }
       }))
-      pm.test('stays in its organization', () => pm.expect(pm.response.json().orgId).to.eql(pm.collectionVariables.get('orgId')))
+      pm.test('stays in its organization', () => pm.expect(pm.response.json().orgId).to.eql(pm.collectionVariables.get('orgSlug')))
       pm.test('keeps the creator and records the editor', () => {
         const site = pm.response.json()
         pm.expect(site.createdBy).to.eql(pm.collectionVariables.get('userId'))

@@ -7,7 +7,7 @@ A stateless, template-driven site builder. Pick a template, send a brand and a p
 - A **template** defines a payload schema, a sample payload and the Vue components that render it. Every template is a portfolio, one folder per profession under `templates/portfolio/`: `portfolio-model-contact-sheet`, `portfolio-psychiatrist-editorial`, `portfolio-developer-signal` and `portfolio-photographer-microverse` (the older ids `contact-sheet`, `psychiatrist-editorial` and `developer-signal` still resolve). Missing payload fields are filled from the template's `sample`, a complete payload that `GET /api/site/template/:id` also returns for prefilling an editor.
 - A **site** is `{ slug, orgId, templateId, brand, data, domains, updatedAt }`. The brand (name, logo, favicon, font, five colors) is shared by every template.
 - Sites are served at `/<slug>` and the pages of their template (for example `/<slug>/projects`, `/<slug>/about`, `/<slug>/photo/<item>`), or at the root of a custom domain. A page the site does not have answers 404 with the template's own error page.
-- Every site belongs to one **organization** (`orgId`, a lowercase slug); one organization can own many sites. Slugs are unique across all organizations, reads are public, and a site without an organization belongs to `default`.
+- Every site belongs to one **organization**, stored as its `Id` slug (`orgId`); callers name it by its Notion page ID in `x-org-id`; one organization can own many sites. Slugs are unique across all organizations, reads are public, and a site without an organization belongs to `default`.
 - The zod schemas in `shared/utils` are the runtime source of truth.
 
 ### Where sites come from
@@ -64,9 +64,9 @@ The contract lives in the Postman collection `postman/collections/MWap RESTful A
 | GET    | `/api/site/template`, `/api/site/template/:id` | template catalog, schema and placeholders                       |
 | POST   | `/api/site/template/preview`                   | validate a payload and get rendered HTML                        |
 | GET    | `/api/site`, `/api/site/:slug`                 | list (paginated, optional `?org=` filter) and read              |
-| POST   | `/api/site`                                    | create, needs `x-api-key` and `x-org-id`                        |
-| PUT    | `/api/site/:slug`                              | replace, needs `x-api-key` and `x-org-id`                       |
-| DELETE | `/api/site/:slug`                              | delete (204), needs `x-api-key` and `x-org-id`                  |
+| POST   | `/api/site`                                    | create, needs `x-api-key`, `x-org-id` and `x-user-id`           |
+| PUT    | `/api/site/:slug`                              | replace, needs `x-api-key`, `x-org-id` and `x-user-id`          |
+| DELETE | `/api/site/:slug`                              | delete (204), needs `x-api-key`, `x-org-id` and `x-user-id`     |
 | GET    | `/api/site/:slug/manifest`                     | web app manifest generated from the brand                       |
 | GET    | `/api/site/template/preview/:token`            | HTML of a preview created by the `POST` above                   |
 | GET    | `/api/fonts`                                   | curated Google Fonts catalog                                    |
@@ -74,7 +74,9 @@ The contract lives in the Postman collection `postman/collections/MWap RESTful A
 
 Templates add their own reads under `/api/site/:slug/...`, for example `photos`, `videos`, `packages`, `episodes`, `blogs`, `live` and `team` for Microverse and `projects`, `experience`, `certificates`, `hackathons` and `open-source` for Signal, and a `POST .../contact` (and `.../newsletter` for developer templates) that relays a form to the site's `bookingEndpoint`. These answer 404 for a site that uses another template.
 
-Validation failures answer 400 with `data.errors[{ field, message, code }]`; a missing or malformed `x-org-id` is reported with `field: "x-org-id"`. Replacing a site that belongs to another organization answers 404, like an unknown slug, so slugs of other organizations are not revealed.
+**Authentication.** Writes, previews, the site list, a read that sends a key and `GET /api/access` need `x-api-key`, `x-org-id` (the organization's **Notion page ID**) and `x-user-id` (the **Notion page ID of the caller's Organization Member row**, not the User page), checked in order: key (401, or 503 when the server has none), IDs present and Notion page IDs with dashes optional (400 `required` / `invalid_format`), the organization exists (404 `organization_not_found`), the member is in its `Organization Members` with Status Verified or Active (403 `not_a_member`). Errors name the header in `data.errors[{ field, message, code }]`. Organizations and members are read from Notion and kept for 30 seconds. `GET /api/access` returns `{ organization: { id, slug }, member: { id, userId, name, role }, role, sites }`, the same as every service plus the site count. New sites record the member as `createdBy`; sites saved before that recorded the User page the member links to, and its owner is still recognised.
+
+Validation failures answer 400 with `data.errors[{ field, message, code }]`. Replacing a site that belongs to another organization answers 404, like an unknown slug, so slugs of other organizations are not revealed.
 
 ## Configuration
 

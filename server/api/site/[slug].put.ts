@@ -1,5 +1,5 @@
 export default defineEventHandler(async (event) => {
-  const { orgId, userId } = await requireAccess(event)
+  const { orgId, userId, ownerIds } = await requireAccess(event)
 
   const slug = getRouterParam(event, 'slug') ?? ''
   await limitBody(event)
@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     if (!existing || existing.orgId !== orgId) throw createError({ statusCode: 404, statusMessage: `No site found for slug: "${slug}"` })
 
     // The site is the caller's organization's, so it is not hidden: another user of it is told no
-    assertOwner(existing, userId)
+    assertOwner(existing, ownerIds)
 
     const { templateId, brand, data, domains, googleAnalyticsId } = parseSiteInput(body, {}, { event, slug })
     brand.fontFamily = await resolveFontFamily(brand.fontFamily)

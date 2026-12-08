@@ -80,7 +80,7 @@ scripts:
     language: text/javascript
     code: |-
       pm.test('status is 201', () => pm.response.to.have.status(201))
-      pm.test('belongs to the organization of x-org-id', () => pm.expect(pm.response.json().orgId).to.eql(pm.collectionVariables.get('orgId')))
+      pm.test('belongs to the organization of x-org-id', () => pm.expect(pm.response.json().orgId).to.eql(pm.collectionVariables.get('orgSlug')))
       pm.test('records who created it', () => {
         const site = pm.response.json()
         pm.expect(site.createdBy).to.eql(pm.collectionVariables.get('userId'))

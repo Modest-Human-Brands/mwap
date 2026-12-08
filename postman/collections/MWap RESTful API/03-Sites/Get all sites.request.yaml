@@ -32,5 +32,5 @@ scripts:
           pagination: { type: 'object', required: ['total', 'limit', 'offset'], properties: { total: { type: 'number' }, limit: { type: 'number' }, offset: { type: 'number' } } }
         }
       }))
-      pm.test('lists only sites of the organization', () => pm.expect(pm.response.json().results.every((s) => s.orgId === pm.collectionVariables.get('orgId'))).to.eql(true))
+      pm.test('lists only sites of the organization', () => pm.expect(pm.response.json().results.every((s) => s.orgId === pm.collectionVariables.get('orgSlug'))).to.eql(true))
 examples: './.resources/Get all sites.resources/examples/'

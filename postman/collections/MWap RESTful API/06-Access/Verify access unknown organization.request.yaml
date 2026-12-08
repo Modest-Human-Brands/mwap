@@ -11,7 +11,7 @@ headers:
   - key: x-api-key
     value: '{{apiKey}}'
   - key: x-org-id
-    value: pm-no-such-org
+    value: '{{unknownOrgId}}'
   - key: x-user-id
     value: '{{userId}}'
 scripts:

@@ -1,7 +1,7 @@
 $kind: http-request
 name: 'Verify access'
 description: |-
-  Checks the details of the "Connect to MWap" screen before the dashboard saves them: the API key (x-api-key) and the organization (x-org-id). Accepted details answer 200 with the organization, the user and how many sites the organization owns; nothing is created, changed or deleted. It takes the same three headers as the writes (x-api-key, x-org-id, x-user-id).
+  Checks the details of the "Connect to MWap" screen before the dashboard saves them: the API key (x-api-key), the organization (x-org-id, its Notion page ID) and the member (x-user-id, their Organization Member page ID). Accepted details answer 200 with the organization, the member, their role and how many sites the organization owns; nothing is created, changed or deleted. It takes the same three headers as the writes (x-api-key, x-org-id, x-user-id).
 order: 1000
 method: GET
 url: '{{baseUrl}}/api/access'
@@ -19,7 +19,10 @@ scripts:
     language: text/javascript
     code: |-
       pm.test('status is 200', () => pm.response.to.have.status(200))
-      pm.test('matches Access schema', () => pm.response.to.have.jsonSchema({ type: 'object', required: ['organizationId', 'userId', 'sites'], additionalProperties: false, properties: { organizationId: { type: 'string' }, sites: { type: 'integer', minimum: 0 }, userId: { type: 'string' } } }))
-      pm.test('names the organization that was sent', () => pm.expect(pm.response.json().organizationId).to.eql(pm.collectionVariables.get('orgId')))
-      pm.test('names the user that was sent', () => pm.expect(pm.response.json().userId).to.eql(pm.collectionVariables.get('userId')))
+      pm.test('matches Access schema', () => pm.response.to.have.jsonSchema({ type: 'object', required: ['organization', 'member', 'role', 'sites'], additionalProperties: false, properties: { organization: { type: 'object', required: ['id', 'slug'], properties: { id: { type: 'string' }, slug: { type: 'string' } } }, member: { type: 'object', required: ['id', 'userId', 'name', 'role'], properties: { id: { type: 'string' }, userId: { type: ['string', 'null'] }, name: { type: ['string', 'null'] }, role: { type: ['string', 'null'] } } }, role: { enum: ['team', 'client'] }, sites: { type: 'integer', minimum: 0 } } }))
+      pm.test('names the organization that was sent and its slug', () => {
+        pm.expect(pm.response.json().organization.id).to.eql(pm.collectionVariables.get('orgId'))
+        pm.expect(pm.response.json().organization.slug).to.eql(pm.collectionVariables.get('orgSlug'))
+      })
+      pm.test('names the member that was sent', () => pm.expect(pm.response.json().member.id).to.eql(pm.collectionVariables.get('userId')))
       pm.test('has no cache headers that would keep a stale key check', () => pm.expect(pm.response.headers.get('Cache-Control')).to.match(/no-store/))

@@ -19,5 +19,5 @@ scripts:
     language: text/javascript
     code: |-
       pm.test('status is 200', () => pm.response.to.have.status(200))
-      pm.test('lists only sites of the organization', () => pm.expect(pm.response.json().results.every((s) => s.orgId === pm.collectionVariables.get('orgId'))).to.eql(true))
+      pm.test('lists only sites of the organization', () => pm.expect(pm.response.json().results.every((s) => s.orgId === pm.collectionVariables.get('orgSlug'))).to.eql(true))
       pm.test('includes the site created earlier', () => pm.expect(pm.response.json().results.map((s) => s.slug)).to.include(pm.collectionVariables.get('newSiteSlug')))

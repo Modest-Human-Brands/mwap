@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Verify access by organization slug'
+description: |-
+  x-org-id takes the organization's Notion page ID; its Id slug is no longer accepted and answers 400 invalid_format.
+order: 5400
+method: GET
+url: '{{baseUrl}}/api/access'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgSlug}}'
+  - key: x-user-id
+    value: '{{userId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => pm.response.to.have.status(400))
+      pm.test('names the header and the reason', () => {
+        const [error] = pm.response.json().data.errors
+        pm.expect(error.field).to.eql('x-org-id')
+        pm.expect(error.code).to.eql('invalid_format')
+      })
