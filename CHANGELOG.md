@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.0.19
+
+[compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.18...v0.0.19)
+
+### 🚀 Enhancements
+
+- Add unhead to externals for optimized asset handling ([8181a63](https://github.com/Modest-Human-Brands/mwap/commit/8181a63))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.18
 
 [compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.17...v0.0.18)
