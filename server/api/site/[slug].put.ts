@@ -16,13 +16,16 @@ export default defineEventHandler(async (event) => {
     const { templateId, brand, data, domains, googleAnalyticsId } = parseSiteInput(body, {}, { event, slug })
     brand.fontFamily = await resolveFontFamily(brand.fontFamily)
     await assertDomainsFree(domains, slug, orgId)
+    // Publish gate: only released MDrive media may be referenced; refused with the list of what is not
+    const resolved = await resolveForPublish(data, existing.media)
 
     const site: SitePayload = {
       slug,
       orgId,
       templateId,
       brand,
-      data,
+      data: resolved.data,
+      ...(Object.keys(resolved.media).length > 0 && { media: resolved.media }),
       domains,
       ...(googleAnalyticsId && { googleAnalyticsId }),
       ...(existing.createdBy && { createdBy: existing.createdBy }),

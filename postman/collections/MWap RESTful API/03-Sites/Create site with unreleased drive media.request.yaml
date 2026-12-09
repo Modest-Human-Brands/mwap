@@ -1,0 +1,43 @@
+$kind: http-request
+name: 'Create site with unreleased drive media'
+description: |-
+  Publish gate. A media field may be `drive:<media id>` (the Notion page id of an MDrive media). Only released media may be saved: a reference to an unreleased or unknown media answers 409 with one data.errors entry (code `media_not_released`) per field that uses it, and nothing is stored. A released media is stored as its stable path `/media/<kind>/<slug>` (never a signed URL) next to `site.media`. Needs `NUXT_MWAP_PRIVATE_DRIVE_URL` and `NUXT_MWAP_PRIVATE_DRIVE_API_KEY` on the server (503 `drive_not_configured` otherwise).
+order: 9540
+method: POST
+url: '{{baseUrl}}/api/site'
+headers:
+  - key: Accept
+    value: 'application/json'
+  - key: Content-Type
+    value: 'application/json'
+  - key: x-api-key
+    value: '{{apiKey}}'
+  - key: x-org-id
+    value: '{{orgId}}'
+  - key: x-user-id
+    value: '{{userId}}'
+body:
+  type: json
+  content: |-
+    {
+      "slug": "pm-drive-{{$timestamp}}",
+      "templateId": "portfolio-photographer-microverse",
+      "brand": {
+        "name": "Nova Frame",
+        "logoUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737&width=64&height=64",
+        "faviconUrl": "https://api.iconify.design/lucide/aperture.svg?color=%23FB3737",
+        "fontFamily": "Oxanium",
+        "colors": { "primary": "#FB3737", "secondary": "#1A1A1A", "accent": "#FF6A3D", "background": "#0A0A0A", "text": "#F5F5F5" }
+      },
+      "data": { "pages": { "home": { "hero": { "posterUrl": "drive:00000000-0000-0000-0000-000000000000" } } } }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 409 (or 503 without MDrive)', () => pm.expect([409, 503]).to.include(pm.response.code))
+      if (pm.response.code === 409) pm.test('names the field and the code', () => {
+        const error = pm.response.json().data.errors[0]
+        pm.expect(error.field).to.eql('data.pages.home.hero.posterUrl')
+        pm.expect(error.code).to.eql('media_not_released')
+      })

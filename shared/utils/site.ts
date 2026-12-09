@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { contactSheetDataSchema } from '../../templates/portfolio/model/ContactSheetV1/schema'
 import { signalDataSchema } from '../../templates/portfolio/developer/SignalV1/schema'
 import { webUrl } from '../../templates/_shared/schema'
+import { driveMediaSchema } from '../../templates/_shared/drive'
 import { microverseDataSchema } from '../../templates/portfolio/photographer/MicroverseV1/schema'
 import { editorialDataSchema } from '../../templates/portfolio/psychiatrist/EditorialV1/schema'
 
@@ -59,6 +60,8 @@ export const siteSchema = z.object({
   data: z.union([contactSheetDataSchema, editorialDataSchema, signalDataSchema, microverseDataSchema]),
   domains: domainsSchema,
   googleAnalyticsId: googleAnalyticsIdSchema.optional(),
+  /** The MDrive media the data references, by media id; written by the server when the site is saved, never by a client */
+  media: z.record(z.string(), driveMediaSchema).optional(),
   /** The user (x-user-id) who created the site and who changed it last; sites saved before owners were recorded have neither */
   createdBy: z.string().optional(),
   updatedBy: z.string().optional(),

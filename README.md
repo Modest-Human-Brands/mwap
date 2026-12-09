@@ -54,6 +54,15 @@ Rows that fail validation are skipped and logged. If Notion is unreachable the l
 
 A site can list `domains` (lowercase apex hostnames). A request whose `Host` matches one is served at the domain root (`/projects` instead of `/<slug>/projects`). `www.<domain>` and `/<slug>/...` redirect (301) to the clean URL, and `/sitemap.xml` lists only that site. Any other host keeps the `/<slug>` routes. Your reverse proxy must pass `x-forwarded-host` and `x-forwarded-proto`, and overwrite them if the client sent its own.
 
+### Media from MDrive
+
+An `image()` or `video()` field takes a plain URL, or a reference to a media of MDrive: `drive:<media id>` (the Notion page id of the media). MWap reads MDrive server to server with its own read-only key (`NUXT_MWAP_PRIVATE_DRIVE_URL`, `NUXT_MWAP_PRIVATE_DRIVE_API_KEY`, which is `NITRO_MDRIVE_PRIVATE_WAP_API_KEY` on MDrive); the key never reaches site data or the browser, and nothing is copied into MWap.
+
+- **Publish gate.** `POST /api/site` and `PUT /api/site/:slug` resolve every reference. Only released media (status Release) may be saved: otherwise the answer is `409` with one `data.errors[{ field, message, code: "media_not_released" }]` per field that uses an unreleased or unknown media. A saved site stores the stable path `/media/<kind>/<slug>` (never a signed or expiring URL) and `site.media`, keyed by media id: path, mime, width, height, title and alt. `site.media` is written by the server only.
+- **Same-origin delivery.** `GET /media/<kind>/<slug>` on the site's own domain is fetched from MDrive by the server, which follows MDrive's redirect to the CDN itself: the visitor and crawlers get one `200` with `content-type` and `etag` passed through and `cache-control: public, max-age=31536000, immutable`; ranges work for video. The query string is ignored and the key is never sent. When a media is no longer released the route answers `404` and the template shows a placeholder instead of a broken image.
+- **Editor preview.** `POST /api/site/template/preview` resolves references to signed, expiring MDrive URLs, so unreleased media shows. The preview is never saved, and its answers carry `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store`.
+- **SEO.** Rendered images carry `width`, `height` and `alt` from `site.media`, and the sitemaps (`/api/__sitemap__/urls` and a custom domain's `/sitemap.xml`) list each page's images.
+
 ## API
 
 The contract lives in the Postman collection `postman/collections/MWap RESTful API` (requests, examples and assertions).
@@ -62,13 +71,14 @@ The contract lives in the Postman collection `postman/collections/MWap RESTful A
 | ------ | ---------------------------------------------- | --------------------------------------------------------------- |
 | GET    | `/api/health`                                  | liveness                                                        |
 | GET    | `/api/site/template`, `/api/site/template/:id` | template catalog, schema and placeholders                       |
-| POST   | `/api/site/template/preview`                   | validate a payload and get rendered HTML                        |
+| POST   | `/api/site/template/preview`                   | validate a payload and get rendered HTML (noindex, never saved) |
 | GET    | `/api/site`, `/api/site/:slug`                 | list (paginated, optional `?org=` filter) and read              |
 | POST   | `/api/site`                                    | create, needs `x-api-key`, `x-org-id` and `x-user-id`           |
 | PUT    | `/api/site/:slug`                              | replace, needs `x-api-key`, `x-org-id` and `x-user-id`          |
 | DELETE | `/api/site/:slug`                              | delete (204), needs `x-api-key`, `x-org-id` and `x-user-id`     |
 | GET    | `/api/site/:slug/manifest`                     | web app manifest generated from the brand                       |
 | GET    | `/api/site/template/preview/:token`            | HTML of a preview created by the `POST` above                   |
+| GET    | `/media/:kind/:slug`                           | released MDrive media on the site's own domain (proxy)          |
 | GET    | `/api/fonts`                                   | curated Google Fonts catalog                                    |
 | GET    | `/api/access`                                  | checks `x-api-key`, `x-org-id` and `x-user-id`; changes nothing |
 
@@ -80,12 +90,14 @@ Validation failures answer 400 with `data.errors[{ field, message, code }]`. Rep
 
 ## Configuration
 
-| Variable                         | Purpose                                                                                                                           |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `NUXT_MWAP_PUBLIC_SITE_URL`      | public URL of the service (canonical URLs, sitemap)                                                                               |
-| `NUXT_MWAP_PRIVATE_API_KEY`      | key for write endpoints; unset means every write is 401                                                                           |
-| `NUXT_MWAP_PRIVATE_SITES_DIR`    | where saved sites are stored, default `./data/sites`                                                                              |
-| `NOTION_API_KEY`, `NOTION_DB_ID` | enable Notion (integration token, and the JSON map of database ids shared by every service; MWap reads `organization` and `site`) |
+| Variable                          | Purpose                                                                                                                           |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `NUXT_MWAP_PUBLIC_SITE_URL`       | public URL of the service (canonical URLs, sitemap)                                                                               |
+| `NUXT_MWAP_PRIVATE_API_KEY`       | key for write endpoints; unset means every write is 401                                                                           |
+| `NUXT_MWAP_PRIVATE_DRIVE_URL`     | base URL of MDrive; without it `drive:<id>` references are refused (503) and `/media/**` is 404                                   |
+| `NUXT_MWAP_PRIVATE_DRIVE_API_KEY` | MWap's read-only key on MDrive (`NITRO_MDRIVE_PRIVATE_WAP_API_KEY` there); sent only to `/api/service/**`                         |
+| `NUXT_MWAP_PRIVATE_SITES_DIR`     | where saved sites are stored, default `./data/sites`                                                                              |
+| `NOTION_API_KEY`, `NOTION_DB_ID`  | enable Notion (integration token, and the JSON map of database ids shared by every service; MWap reads `organization` and `site`) |
 
 See `.env.example`.
 

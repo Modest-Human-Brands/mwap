@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MicroverseHome, MicroversePhoto } from '~~/templates/portfolio/photographer/MicroverseV1/schema'
 import { useSiteHref } from '~~/templates/_shared/useSiteHref'
+import { useDriveMedia } from '~~/templates/_shared/useDriveMedia'
 import { useCharReveal } from '../useMicroverse'
 
 // `photos` are the featured ones in bento order. The category tags are matter-js bodies: they drop onto the floor of a stage in the
@@ -9,6 +10,7 @@ import { useCharReveal } from '../useMicroverse'
 const props = defineProps<{ slotContent: MicroverseHome['featured']; photos: MicroversePhoto[] }>()
 
 const siteHref = useSiteHref()
+const { driveImage } = useDriveMedia()
 const title = ref<HTMLElement>()
 const grid = ref<HTMLElement>()
 const strip = ref<HTMLElement>()
@@ -173,7 +175,7 @@ onBeforeUnmount(() => stopPhysics?.())
     <ul ref="grid" class="grid">
       <li v-for="(photo, index) in shown" :key="photo.slug" class="cell" :style="{ gridArea: areaOf(index) }" :data-flip-id="photo.slug">
         <a :href="siteHref(`/photo/${photo.slug}`)" :aria-label="photo.title">
-          <img :src="photo.imageUrl" :alt="photo.title" loading="lazy" />
+          <img v-bind="driveImage(photo.imageUrl, photo.title)" loading="lazy" />
         </a>
       </li>
     </ul>
@@ -206,7 +208,7 @@ onBeforeUnmount(() => stopPhysics?.())
       </div>
       <ul ref="strip" class="strip" @scroll.passive="onStrip">
         <li v-for="photo in photos" :key="photo.slug">
-          <a :href="siteHref(`/photo/${photo.slug}`)" :aria-label="photo.title"><img :src="photo.imageUrl" :alt="photo.title" loading="lazy" /></a>
+          <a :href="siteHref(`/photo/${photo.slug}`)" :aria-label="photo.title"><img v-bind="driveImage(photo.imageUrl, photo.title)" loading="lazy" /></a>
         </li>
       </ul>
       <p class="dashes" aria-hidden="true"><i v-for="(photo, index) in photos" :key="photo.slug" :class="{ on: index === slide }"></i></p>

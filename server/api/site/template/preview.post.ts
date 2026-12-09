@@ -9,7 +9,13 @@ export default defineEventHandler(async (event) => {
 
   if (!sitePage(data, page)) throw validationError([{ field: 'page', message: `Unknown page "${page}"`, code: 'invalid_value' }])
 
-  const site: SitePayload = { slug: 'preview', orgId: DEFAULT_ORG_ID, templateId, brand, data, domains: [], updatedAt: new Date().toISOString() }
+  // Unreleased MDrive media shows here through signed URLs. They live in this one rendering only: the preview is never saved
+  // and, like every preview answer, asks not to be indexed
+  setHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
+  setHeader(event, 'Cache-Control', 'no-store')
+  const previewed = await resolveForPreview(data, undefined)
+
+  const site: SitePayload = { slug: 'preview', orgId: DEFAULT_ORG_ID, templateId, brand, data: previewed.data, media: previewed.media, domains: [], updatedAt: new Date().toISOString() }
 
   // The page is rendered by the app itself, in this process
   const response = await useNitroApp().localFetch(`/_preview?page=${encodeURIComponent(page)}&token=${putPreview(site)}`)

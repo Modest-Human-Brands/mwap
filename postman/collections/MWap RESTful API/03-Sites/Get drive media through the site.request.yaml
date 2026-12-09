@@ -1,0 +1,15 @@
+$kind: http-request
+name: 'Get drive media through the site'
+description: |-
+  A site's media on its own domain: MWap fetches /media/<kind>/<slug> from MDrive, follows MDrive's redirect to the CDN itself and answers 200 with content-type and etag passed through and `cache-control: public, max-age=31536000, immutable` (no redirect for crawlers). A media that is not released (any more) is 404. Set the collection variable `driveMediaSlug` to the slug of a released media.
+order: 9550
+method: GET
+url: '{{baseUrl}}/media/image/{{driveMediaSlug}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 immutable, or 404 when not released', () => {
+        pm.expect([200, 404]).to.include(pm.response.code)
+        if (pm.response.code === 200) pm.expect(pm.response.headers.get('Cache-Control')).to.eql('public, max-age=31536000, immutable')
+      })

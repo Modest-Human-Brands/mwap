@@ -2,6 +2,7 @@
 import type { MicroversePhoto, MicroverseVideo } from '~~/templates/portfolio/photographer/MicroverseV1/schema'
 import { useSiteHref } from '~~/templates/_shared/useSiteHref'
 import MediaPlayer from '~~/templates/_shared/MediaPlayer.vue'
+import { useDriveMedia } from '~~/templates/_shared/useDriveMedia'
 import CausticsCanvas from './CausticsCanvas.vue'
 import { aspectLabel, clock, shortDate, useDefaultLogo } from '../useMicroverse'
 
@@ -16,6 +17,7 @@ const props = defineProps<{
 }>()
 
 const siteHref = useSiteHref()
+const { driveImage } = useDriveMedia()
 const details = ref(false)
 const stage = ref<HTMLElement>()
 const copied = ref(false)
@@ -171,7 +173,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </nav>
 
     <figure ref="stage" class="stage" :style="{ '--ratio': item.aspectRatio }">
-      <img v-if="photo" class="photo" :src="photo.imageUrl" :alt="photo.title" :width="photo.width" :height="photo.height" />
+      <img v-if="photo" class="photo" v-bind="{ width: photo.width, height: photo.height, ...driveImage(photo.imageUrl, photo.title) }" />
       <template v-else-if="video">
         <div class="clip">
           <MediaPlayer :src="video.videoUrl" :poster="video.posterUrl" fit="cover" />

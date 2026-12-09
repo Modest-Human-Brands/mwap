@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import LoopVideo from '~~/templates/_shared/LoopVideo.vue'
+import { useDriveMedia } from '~~/templates/_shared/useDriveMedia'
 import { useMicroverseMotion, useVisibleLoop } from '../useMicroverse'
 
 // The hero reel: a looping Video.js background video. With WebGL, a TresJS scene (LensStage) draws it on a full-screen plane so the
 // cursor can act as a lens (a barrel warp) and the scroll velocity adds a short smear. The picture itself is never graded or tinted:
 // it keeps the colors of the file. Fallback (server render, previews, reduced motion, no WebGL): the plain video, or its poster.
 defineProps<{ videoUrl: string; posterUrl: string }>()
+const { driveImage } = useDriveMedia()
 const emit = defineEmits<{ time: [seconds: number] }>()
 
 const Stage = defineAsyncComponent(() => import('./LensStage.vue'))
@@ -45,7 +47,7 @@ useVisibleLoop(root, (time) => stage.value?.frame(time))
 
 <template>
   <div ref="root" class="lens" :class="{ 'is-live': live }" aria-hidden="true">
-    <img class="poster" :src="posterUrl" alt="" />
+    <img class="poster" v-bind="driveImage(posterUrl)" />
     <LoopVideo ref="source" class="video" :src="videoUrl" />
     <Stage v-if="video && motion.gl.value && !failed" ref="stage" class="canvas" :video="video" :root="root!" @ready="live = true" @error="fallBack" />
   </div>

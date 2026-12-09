@@ -1,3 +1,4 @@
+import { sitePageImages, type SitemapImage } from './site-images'
 // Built-in example site, validated against the template schema; a stored site with the same slug takes precedence
 const SEED_UPDATED_AT = '2026-01-01T00:00:00.000Z'
 
@@ -91,4 +92,11 @@ export async function listSites({ tolerant = false } = {}): Promise<SitePayload[
 /** Public paths of every page of every site, e.g. `/slug`, `/slug/projects` */
 export async function listSitePaths(): Promise<string[]> {
   return (await listSites({ tolerant: true })).flatMap((site) => sitePageKeys(site.data).map((page) => (page === 'home' ? `/${site.slug}` : `/${site.slug}/${page}`)))
+}
+
+/** Every page of every site with the MDrive images it shows, for the sitemap */
+export async function listSitePages(): Promise<{ path: string; images: SitemapImage[] }[]> {
+  return (await listSites({ tolerant: true })).flatMap((site) =>
+    sitePageKeys(site.data).map((page) => ({ path: page === 'home' ? `/${site.slug}` : `/${site.slug}/${page}`, images: sitePageImages(site, page) }))
+  )
 }

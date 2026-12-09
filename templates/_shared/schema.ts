@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { driveOrUrl } from './drive'
 
 const href = z.string().regex(/^(#|\/|https?:\/\/|mailto:|tel:)/, 'Expected an anchor, path, http(s), mailto or tel link')
 
@@ -40,10 +41,10 @@ export const publicHttpsUrl = () =>
 
 /**
  * Hints for an editor. They travel in the JSON Schema of the template: `title` labels a page or a slot, `widget` says how a
- * string is edited. A string without a widget is a single line; a URL is a link. Media is edited by URL: the service stores no files.
+ * string is edited. A string without a widget is a single line; a URL is a link. Media is a URL or a reference to a released media of MDrive (`drive:<id>`); the service stores no files.
  */
-export const image = () => webUrl().meta({ widget: 'image' })
-export const video = () => webUrl().meta({ widget: 'video' })
+export const image = () => driveOrUrl(webUrl()).meta({ widget: 'image' })
+export const video = () => driveOrUrl(webUrl()).meta({ widget: 'video' })
 export const longText = () => z.string().meta({ widget: 'textarea' })
 
 const humanize = (key: string) => {

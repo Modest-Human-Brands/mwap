@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MicroverseHome, MicroversePhoto } from '~~/templates/portfolio/photographer/MicroverseV1/schema'
 import { useSiteHref } from '~~/templates/_shared/useSiteHref'
+import { useDriveMedia } from '~~/templates/_shared/useDriveMedia'
 import { useCharReveal } from '../useMicroverse'
 
 // A waterfall: four columns of photos that drift against each other as the page scrolls (0.85x and 1.15x of the scroll speed).
@@ -9,6 +10,7 @@ import { useCharReveal } from '../useMicroverse'
 const props = defineProps<{ slotContent: MicroverseHome['photoGallery']; photos: MicroversePhoto[] }>()
 
 const siteHref = useSiteHref()
+const { driveImage } = useDriveMedia()
 const root = ref<HTMLElement>()
 const title = ref<HTMLElement>()
 useCharReveal(title)
@@ -50,7 +52,7 @@ onBeforeUnmount(() => media?.revert())
       <ul v-for="(list, index) in columns" :key="index" class="col">
         <li v-for="photo in list" :key="photo.slug" class="tile">
           <a :href="siteHref(`/photo/${photo.slug}`)" :aria-label="photo.title" :style="{ aspectRatio: photo.aspectRatio }">
-            <img :src="photo.imageUrl" :alt="photo.title" loading="lazy" />
+            <img v-bind="driveImage(photo.imageUrl, photo.title)" loading="lazy" />
             <span class="chip" aria-hidden="true">{{ label(photo) }}<i>↗</i></span>
           </a>
         </li>

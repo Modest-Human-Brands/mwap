@@ -111,6 +111,8 @@ export default defineNuxtConfig({
       },
     },
     '/': { ssr: true },
+    // Editor previews (and the page they render) may show unreleased media, so they are never indexed
+    '/_preview': { headers: { 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' } },
     '/_ipx/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/templates/**': { cors: true, headers: { 'cache-control': 'public, max-age=3600' } },
     '/images/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
@@ -132,6 +134,9 @@ export default defineNuxtConfig({
       private: {
         apiKey: '',
         sitesDir: './data/sites',
+        // MDrive: where site media comes from, and MWap's own read-only key there (NUXT_MWAP_PRIVATE_DRIVE_URL / _DRIVE_API_KEY)
+        driveUrl: '',
+        driveApiKey: '',
       },
     },
     private: {

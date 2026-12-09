@@ -27,6 +27,8 @@ const props = defineProps<{
 const customDomain = useState<{ slug: string } | null>('customDomain', () => null)
 provide('siteBase', customDomain.value ? '' : `/${props.site.slug}`)
 provideMicroverseMotion()
+// What MDrive images are (size, description): sections read it to give their <img> width, height and alt
+provide('driveMedia', props.site.media)
 const root = ref<HTMLElement>()
 const { prep } = useScrollReveal(root)
 

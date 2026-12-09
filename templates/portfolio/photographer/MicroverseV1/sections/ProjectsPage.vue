@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { MicroversePages, MicroversePhoto, MicroverseVideo } from '~~/templates/portfolio/photographer/MicroverseV1/schema'
 import { useSiteHref } from '~~/templates/_shared/useSiteHref'
+import { useDriveMedia } from '~~/templates/_shared/useDriveMedia'
 
 // Every photo and video as a tile in a masonry; a badge tells which, the tags filter by category
 const props = defineProps<{ slotContent: MicroversePages['projects']['header']; photos: MicroversePhoto[]; videos: MicroverseVideo[] }>()
 
 const siteHref = useSiteHref()
+const { driveImage } = useDriveMedia()
 
 const tiles = computed(() => [
   ...props.photos.map((photo) => ({
@@ -56,7 +58,7 @@ const visible = computed(() => (active.value ? tiles.value.filter((tile) => tile
     <ul class="wall">
       <li v-for="tile in visible" :key="tile.kind + tile.slug">
         <a :href="tile.href" class="tile">
-          <img :src="tile.src" :alt="tile.title" :style="{ aspectRatio: String(tile.ratio) }" loading="lazy" />
+          <img v-bind="driveImage(tile.src, tile.title)" :style="{ aspectRatio: String(tile.ratio) }" loading="lazy" />
           <span class="badge">{{ tile.kind === 'photo' ? 'PHOTO' : 'VIDEO' }}</span>
         </a>
       </li>
