@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.0.17
+
+[compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.16...v0.0.17)
+
+### 🚀 Enhancements
+
+- Update Notion integration to use JSON map for database IDs and improve configuration handling ([4467dce](https://github.com/Modest-Human-Brands/mwap/commit/4467dce))
+- Implement drive media proxy and site image handling ([34a251e](https://github.com/Modest-Human-Brands/mwap/commit/34a251e))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.16
 
 [compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.15...v0.0.16)
