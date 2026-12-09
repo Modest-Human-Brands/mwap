@@ -131,13 +131,10 @@ export default defineNuxtConfig({
     mwap: {
       private: {
         apiKey: '',
-        // Data source of the Notion Organization database, which says who may act for an organization; "sample" for built-in test ones
-        orgNotionDbId: '',
         sitesDir: './data/sites',
       },
     },
     private: {
-      siteNotionDbId: process.env.NOTION_DB_ID || '',
       vapidKey: '',
       vapidSubject: '',
     },

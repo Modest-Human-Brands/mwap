@@ -80,12 +80,12 @@ Validation failures answer 400 with `data.errors[{ field, message, code }]`. Rep
 
 ## Configuration
 
-| Variable                         | Purpose                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------ |
-| `NUXT_MWAP_PUBLIC_SITE_URL`      | public URL of the service (canonical URLs, sitemap)                      |
-| `NUXT_MWAP_PRIVATE_API_KEY`      | key for write endpoints; unset means every write is 401                  |
-| `NUXT_MWAP_PRIVATE_SITES_DIR`    | where saved sites are stored, default `./data/sites`                     |
-| `NOTION_API_KEY`, `NOTION_DB_ID` | enable the Notion source (integration token, and the id of the database) |
+| Variable                         | Purpose                                                                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `NUXT_MWAP_PUBLIC_SITE_URL`      | public URL of the service (canonical URLs, sitemap)                                                                               |
+| `NUXT_MWAP_PRIVATE_API_KEY`      | key for write endpoints; unset means every write is 401                                                                           |
+| `NUXT_MWAP_PRIVATE_SITES_DIR`    | where saved sites are stored, default `./data/sites`                                                                              |
+| `NOTION_API_KEY`, `NOTION_DB_ID` | enable Notion (integration token, and the JSON map of database ids shared by every service; MWap reads `organization` and `site`) |
 
 See `.env.example`.
 

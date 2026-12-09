@@ -78,7 +78,7 @@ interface Organization {
   members: Map<string, Member>
 }
 
-// Built-in organizations for tests and local work (NUXT_MWAP_PRIVATE_ORG_NOTION_DB_ID=sample): their members' page ids
+// Built-in organizations for tests and local work (NOTION_DB_ID={"organization":"sample"}): their members' page ids
 const SAMPLE_MEMBERS = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']
 const SAMPLE_ORGANIZATIONS: Record<string, string> = {
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa': 'pm-org',
@@ -151,8 +151,8 @@ function readId(event: H3Event, header: 'x-org-id' | 'x-user-id', fallback?: str
 }
 
 async function organizationOf(event: H3Event, orgId: string) {
-  const source = String(useRuntimeConfig(event).mwap.private.orgNotionDbId ?? '')
-  if (!source) throw authError(500, 'Organisation database is not configured', 'x-org-id', 'NUXT_MWAP_PRIVATE_ORG_NOTION_DB_ID is not set', 'not_configured')
+  const source = notionDbId('organization')
+  if (!source) throw authError(500, 'Organisation database is not configured', 'x-org-id', 'NOTION_DB_ID has no "organization" key', 'not_configured')
   let org: Organization | null
   try {
     org = await loadOrganization(orgId, source)

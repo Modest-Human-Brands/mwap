@@ -18,14 +18,14 @@ let inflight: Promise<SitePayload[]> | undefined
 let dataSourceId: string | undefined
 
 export function notionEnabled(): boolean {
-  return Boolean(process.env.NOTION_API_KEY && useRuntimeConfig().private.siteNotionDbId)
+  return Boolean(process.env.NOTION_API_KEY && notionDbId('site'))
 }
 
 /** The configured id may be a database (resolved to its first data source) or already a data source */
 async function resolveDataSourceId(): Promise<string> {
   if (dataSourceId) return dataSourceId
 
-  const configured = useRuntimeConfig().private.siteNotionDbId
+  const configured = notionDbId('site')
   try {
     const database = await notion.databases.retrieve({ database_id: configured })
     dataSourceId = ('data_sources' in database && database.data_sources[0]?.id) || configured
