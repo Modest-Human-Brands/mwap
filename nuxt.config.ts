@@ -82,6 +82,9 @@ export default defineNuxtConfig({
   nitro: {
     scanDirs: templateApiDirs(templatesDir),
     compressPublicAssets: true,
+    externals: {
+      inline: ['unhead'],
+    },
     rollupConfig: {
       plugins: [vue()],
     },
