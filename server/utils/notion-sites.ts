@@ -11,7 +11,7 @@ const CONCURRENCY = 4
 type Property = PageObjectResponse['properties'][string]
 type RichText = { plain_text: string }[]
 
-const bodySchema = z.object({ brand: brandSchema, data: z.record(z.string(), z.unknown()).default({}), googleAnalyticsId: googleAnalyticsIdSchema.optional() })
+const bodySchema = z.object({ brand: brandSchema, data: z.record(z.string(), z.unknown()).default({}), googleAnalyticsId: googleAnalyticsIdSchema.optional(), pwa: pwaSchema.optional() })
 
 let cache: { sites: SitePayload[]; expires: number } | undefined
 let inflight: Promise<SitePayload[]> | undefined
@@ -81,7 +81,17 @@ async function toSite(page: PageObjectResponse, orgTitles: Map<string, Promise<s
   const defaults = shareDefaults(template.sample, body.brand, slug, useRuntimeConfig().public.siteUrl)
   const data = template.schema.parse(mergeWithSample(mergeWithSample(template.sample, defaults), body.data)) as SitePayload['data']
 
-  return { slug, orgId, templateId: template.id, brand: body.brand, data, domains, ...(body.googleAnalyticsId && { googleAnalyticsId: body.googleAnalyticsId }), updatedAt: page.last_edited_time }
+  return {
+    slug,
+    orgId,
+    templateId: template.id,
+    brand: body.brand,
+    data,
+    domains,
+    ...(body.googleAnalyticsId && { googleAnalyticsId: body.googleAnalyticsId }),
+    ...(body.pwa && { pwa: body.pwa }),
+    updatedAt: page.last_edited_time,
+  }
 }
 
 async function load(): Promise<SitePayload[]> {

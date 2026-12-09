@@ -43,11 +43,12 @@ export async function useSitePage() {
       useSeoMeta({ ogUrl: url })
     }
 
-    // Installing the site uses its own identity; MWap's manifest is not linked from site pages
-    useHead({ link: [{ rel: 'manifest', href: `/api/site/${site.value!.slug}/manifest` }] })
     // Each site reports to its own property; a site without an id sends nothing
     if (site.value!.googleAnalyticsId) useScriptGoogleAnalytics({ id: site.value!.googleAnalyticsId })
     useSiteHead(site as Ref<SitePayload>, page)
+    // Installing the site uses its own identity (manifest, icons, worker of this site; MWap has none of its own)
+    useSitePwaHead(site as Ref<SitePayload>, !!customDomain.value)
+    useSitePwaRegistration(site as Ref<SitePayload>, !!customDomain.value)
   })
 
   return { site: site as Ref<SitePayload>, pageKey }

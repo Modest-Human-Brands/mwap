@@ -1,0 +1,18 @@
+$kind: http-request
+name: 'Get site icon unknown file'
+description: |-
+  A file name that is not one of the site's icons.
+order: 3510
+method: GET
+url: '{{baseUrl}}/:slug/_pwa/icon-1.png'
+pathVariables:
+  - key: slug
+    value: '{{siteSlug}}'
+headers:
+  - key: Accept
+    value: 'application/json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => pm.response.to.have.status(404))

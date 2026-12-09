@@ -4,7 +4,7 @@ description: |-
   Unknown slug.
 order: 3500
 method: GET
-url: '{{baseUrl}}/api/site/:slug/manifest'
+url: '{{baseUrl}}/:slug/manifest.webmanifest'
 pathVariables:
   - key: slug
     value: 'does-not-exist'

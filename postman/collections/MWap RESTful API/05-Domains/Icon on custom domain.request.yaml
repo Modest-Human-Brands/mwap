@@ -1,0 +1,18 @@
+$kind: http-request
+name: 'Icon on custom domain'
+description: |-
+  The icons of the site at the root of its domain.
+order: 7100
+method: GET
+url: '{{baseUrl}}/_pwa/icon-192.png'
+headers:
+  - key: Accept
+    value: 'image/png'
+  - key: Host
+    value: '{{customDomain}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('is a PNG', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('image/png'))

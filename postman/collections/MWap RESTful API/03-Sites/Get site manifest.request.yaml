@@ -1,10 +1,10 @@
 $kind: http-request
 name: 'Get site manifest'
 description: |-
-  Web app manifest of the site, linked from every page of it so that installing the site uses its own name, colors and icon instead of MWap's. The start URL and scope are `/<slug>`, or `/` when the site is served on its own domain. Cached at the edge for 60 seconds. 404 when no source has the slug.
+  Web app manifest of the site, linked from every page of it so that installing the site uses its own name, colors and icons instead of MWap's. `id`, `start_url` and `scope` are `/<slug>/` (or `/` on the site's own domain, see 05-Domains), so two sites on one host are two installs. Icons are the site's own, at `/<slug>/_pwa/...`. Cached at the edge for 30 seconds. 404 when no source has the slug or the site turned its PWA off (`pwa.enabled: false`).
 order: 2500
 method: GET
-url: '{{baseUrl}}/api/site/:slug/manifest'
+url: '{{baseUrl}}/:slug/manifest.webmanifest'
 pathVariables:
   - key: slug
     value: '{{siteSlug}}'
@@ -20,17 +20,28 @@ scripts:
       pm.test('is cacheable at the edge', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('s-maxage=30, stale-while-revalidate=30'))
       pm.test('matches Manifest schema', () => pm.response.to.have.jsonSchema({
         type: 'object',
-        required: ['name', 'short_name', 'start_url', 'scope', 'display', 'background_color', 'theme_color', 'icons'],
+        required: ['id', 'name', 'short_name', 'description', 'lang', 'start_url', 'scope', 'display', 'background_color', 'theme_color', 'icons'],
         properties: {
           display: { const: 'standalone' },
-          background_color: { type: 'string', pattern: '^#[0-9a-fA-F]{3,8}$' },
-          theme_color: { type: 'string', pattern: '^#[0-9a-fA-F]{3,8}$' },
-          icons: { type: 'array', minItems: 1, items: { type: 'object', required: ['src', 'sizes'] } }
+          short_name: { type: 'string', maxLength: 12 },
+          background_color: { type: 'string', pattern: '^#[0-9a-f]{6}$' },
+          theme_color: { type: 'string', pattern: '^#[0-9a-f]{6}$' },
+          icons: { type: 'array', minItems: 3, items: { type: 'object', required: ['src', 'sizes', 'type', 'purpose'] } }
         }
       }))
-      pm.test('is scoped to the site', () => {
+      pm.test('is scoped to the site, with a trailing slash', () => {
         const manifest = pm.response.json()
-        pm.expect(manifest.scope).to.eql('/' + pm.collectionVariables.get('siteSlug'))
-        pm.expect(manifest.start_url).to.eql(manifest.scope)
+        const scope = '/' + pm.collectionVariables.get('siteSlug') + '/'
+        pm.expect(manifest.scope).to.eql(scope)
+        pm.expect(manifest.start_url).to.eql(scope)
+        pm.expect(manifest.id).to.eql(scope)
+      })
+      pm.test('has any 192, any 512 and maskable 512 icons of the site, at stable URLs', () => {
+        const manifest = pm.response.json()
+        pm.expect(manifest.icons.map((i) => i.sizes + ':' + i.purpose)).to.have.members(['192x192:any', '512x512:any', '512x512:maskable'])
+        manifest.icons.forEach((i) => {
+          pm.expect(i.src.startsWith(manifest.scope + '_pwa/')).to.be.true
+          pm.expect(i.src).to.not.match(/[?&](exp|sig|token)=/)
+        })
       })
       pm.test('uses the brand of the site, not MWap', () => pm.expect(pm.response.json().name).to.not.eql('MWap'))

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import vue from '@vitejs/plugin-vue'
+import { BRAND_LOGO_URL } from './shared/utils/brand'
 
 // Every template folder with an `api/` directory (a template's own, or the _shared one of its profession) is scanned like server/api:
 // templates/<category>/<profession>/<Template>/api/site/[slug]/projects.get.ts is served at /api/site/:slug/projects
@@ -152,7 +153,7 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: 'en',
       },
-      link: [{ key: 'favicon', rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
+      link: [{ key: 'favicon', rel: 'icon', type: 'image/svg+xml', href: BRAND_LOGO_URL }],
     },
   },
   icon: {
@@ -194,161 +195,19 @@ export default defineNuxtConfig({
   robots: {
     disallow: ['/_nuxt/'],
   },
+  // Every site is its own installable app, so there is no manifest and no service worker of MWap's own: the module only BUILDS the shared
+  // worker (app/pwa/site-sw.ts -> /mwap-sw.js). server/utils/pwa-routes.ts serves it per site at /<slug>/sw.js (or /sw.js on a custom domain),
+  // and app/composables/useSitePwa.ts registers it. See "Installable sites" in the README.
   pwa: {
-    srcDir: '../public/services',
-    filename: 'sw-main.ts',
-    strategies: 'injectManifest',
-    injectRegister: 'auto',
+    strategies: 'build-sw',
+    filename: 'mwap-sw.js',
+    manifest: false,
+    injectRegister: false,
     registerType: 'autoUpdate',
-    includeManifestIcons: false,
-    manifest: {
-      name: 'MWap',
-      short_name: 'MWap',
-      description: 'Nuxt + Typescript + Tailwind + Tauri Template',
-      theme_color: '#FFFFFF',
-      background_color: '#FFFFFF',
-      display: 'fullscreen',
-      icons: [
-        {
-          src: '/pwa/icon-48.png',
-          sizes: '48x48',
-          type: 'image/png',
-          purpose: 'any',
-        },
-        {
-          src: '/pwa/icon-72.png',
-          sizes: '72x72',
-          type: 'image/png',
-          purpose: 'any',
-        },
-        {
-          src: '/pwa/icon-96.png',
-          sizes: '96x96',
-          type: 'image/png',
-          purpose: 'any',
-        },
-        {
-          src: '/pwa/icon-128.png',
-          sizes: '128x128',
-          type: 'image/png',
-          purpose: 'any',
-        },
-        {
-          src: '/pwa/icon-192.png',
-          sizes: '192x192',
-          type: 'image/png',
-          purpose: 'any',
-        },
-        {
-          src: '/pwa/icon-384.png',
-          sizes: '384x384',
-          type: 'image/png',
-          purpose: 'any',
-        },
-        {
-          src: '/pwa/icon-512.png',
-          sizes: '512x512',
-          type: 'image/png',
-          purpose: 'any',
-        },
-        {
-          src: '/pwa/icon-maskable-48.png',
-          sizes: '48x48',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-        {
-          src: '/pwa/icon-maskable-72.png',
-          sizes: '72x72',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-        {
-          src: '/pwa/icon-maskable-96.png',
-          sizes: '96x96',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-        {
-          src: '/pwa/icon-maskable-128.png',
-          sizes: '128x128',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-        {
-          src: '/pwa/icon-maskable-192.png',
-          sizes: '192x192',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-        {
-          src: '/pwa/icon-maskable-384.png',
-          sizes: '384x384',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-        {
-          src: '/pwa/icon-maskable-512.png',
-          sizes: '512x512',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-      ],
-      screenshots: [
-        {
-          src: '/pwa/screenshot-desktop-1.webp',
-          sizes: '1024x576',
-          type: 'image/webp',
-          form_factor: 'wide',
-          label: 'Screenshot 1',
-        },
-        {
-          src: '/pwa/screenshot-desktop-2.webp',
-          sizes: '1024x576',
-          type: 'image/webp',
-          form_factor: 'wide',
-          label: 'Screenshot 2',
-        },
-        {
-          src: '/pwa/screenshot-desktop-3.webp',
-          sizes: '1024x576',
-          type: 'image/webp',
-          form_factor: 'wide',
-          label: 'Screenshot 3',
-        },
-        {
-          src: '/pwa/screenshot-mobile-1.webp',
-          sizes: '576x1024',
-          type: 'image/webp',
-          form_factor: 'narrow',
-          label: 'Screenshot 1',
-        },
-        {
-          src: '/pwa/screenshot-mobile-2.webp',
-          sizes: '576x1024',
-          type: 'image/webp',
-          form_factor: 'narrow',
-          label: 'Screenshot 2',
-        },
-        {
-          src: '/pwa/screenshot-mobile-3.webp',
-          sizes: '576x1024',
-          type: 'image/webp',
-          form_factor: 'narrow',
-          label: 'Screenshot 3',
-        },
-      ],
-    },
-    injectManifest: {
-      globPatterns: ['**/*.{js,json,css,html,txt,svg,png,ico,webp,woff,woff2,ttf,eot,otf,wasm}'],
-      globIgnores: ['manifest**.webmanifest'],
-      maximumFileSizeToCacheInBytes: 5242880,
-    },
-    devOptions: {
-      type: 'module',
-      enabled: false,
-      suppressWarnings: false,
-    },
+    client: { registerPlugin: false, installPrompt: false },
+    // Nothing is precached from the build: the worker caches what a visitor opens (a site's own pages are rendered per site)
+    buildSW: { swSrc: 'app/pwa/site-sw.ts' },
+    devOptions: { enabled: false },
   },
   ...nativeConfig,
 })

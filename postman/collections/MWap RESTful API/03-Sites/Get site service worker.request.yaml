@@ -1,0 +1,29 @@
+$kind: http-request
+name: 'Get site service worker'
+description: |-
+  The site's own service worker: the shared worker with the site's slug, scope, version and offline page set in front. `Service-Worker-Allowed` is the site's scope and the answer is never cached, so a changed brand installs a new worker. Needs a production build (503 on a dev server).
+order: 2570
+method: GET
+url: '{{baseUrl}}/:slug/sw.js'
+pathVariables:
+  - key: slug
+    value: '{{siteSlug}}'
+headers:
+  - key: Accept
+    value: 'text/javascript'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('is javascript', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/javascript'))
+      pm.test('is scoped to the site and never cached', () => {
+        const slug = pm.collectionVariables.get('siteSlug')
+        pm.expect(pm.response.headers.get('Service-Worker-Allowed')).to.eql('/' + slug + '/')
+        pm.expect(pm.response.headers.get('Cache-Control')).to.eql('no-cache')
+      })
+      pm.test('carries the identity of the site', () => {
+        const slug = pm.collectionVariables.get('siteSlug')
+        pm.expect(pm.response.text()).to.include('self.__MWAP_SITE__={"slug":"' + slug + '"')
+        pm.expect(pm.response.text()).to.include('"base":"/' + slug + '/"')
+      })

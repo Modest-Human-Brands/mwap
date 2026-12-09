@@ -1,7 +1,7 @@
 $kind: http-request
 name: 'Get site favicon'
 description: |-
-  The page of a site carries the favicon of the site (brand.faviconUrl) and no other: the default icon of the MWap service never appears in a site's head, so the browser tab shows the site's own icon.
+  The page of a site carries the favicon of the site and no other: a stable same-origin PNG at /<slug>/_pwa/favicon-32.png, drawn from brand.faviconUrl (or the monogram of the brand). The default icon of the MWap service never appears in a site's head, so the browser tab shows the site's own icon.
 order: 4798
 method: GET
 url: '{{baseUrl}}/:slug'
@@ -17,5 +17,10 @@ scripts:
     code: |-
       pm.test('status is 200', () => pm.response.to.have.status(200))
       pm.test('has exactly one icon link', () => pm.expect((pm.response.text().match(/<link[^>]*rel="icon"[^>]*>/g) || []).length).to.eql(1))
-      pm.test('the icon is the favicon of the brand', () => pm.expect(pm.response.text().match(/<link[^>]*rel="icon"[^>]*>/)[0]).to.include('terminal.svg?color=%235BBBFF'))
+      pm.test('the icon is the favicon of the site, served by the site', () => pm.expect(pm.response.text().match(/<link[^>]*rel="icon"[^>]*>/)[0]).to.include('/' + pm.request.url.path[0] + '/_pwa/favicon-32.png'))
+      pm.test('the page links the manifest and apple touch icon of the site', () => {
+        const html = pm.response.text()
+        pm.expect(html).to.match(new RegExp('<link[^>]*rel="manifest"[^>]*href="/' + pm.request.url.path[0] + '/manifest.webmanifest"'))
+        pm.expect(html).to.include('/' + pm.request.url.path[0] + '/_pwa/apple-touch-icon.png')
+      })
       pm.test('the default MWap icon is not in the head', () => pm.expect(pm.response.text().split('</head>')[0]).to.not.include('/favicon.ico'))

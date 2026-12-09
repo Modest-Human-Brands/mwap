@@ -62,7 +62,7 @@
     "@tresjs/nuxt": "^5.10.0",
     "@unhead/vue": "^3.4.3",
     "@videojs/html": "^10.8.0",
-    "@vite-pwa/nuxt": "^1.1.1",
+    "@vite-pwa/nuxt": "^2.0.5",
     "@vueuse/core": "^15.1.0",
     "@vueuse/nuxt": "^15.1.0",
     "gsap": "^3.15.1",
@@ -70,6 +70,7 @@
     "matter-js": "0.20.0",
     "nuxt": "^4.6.3",
     "shaders": "^4.0.7",
+    "sharp": "^0.35.6",
     "three": "^0.187.0",
     "unifont": "^1.0.3",
     "v-gsap-nuxt": "^1.5.12",
@@ -95,7 +96,10 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.2"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
   },
   "trustedDependencies": [
     "protobufjs",

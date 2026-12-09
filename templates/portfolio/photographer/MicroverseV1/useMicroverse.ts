@@ -1,3 +1,4 @@
+import { BRAND_LOGO_URL } from '../../../../shared/utils/brand'
 import { useIntersectionObserver } from '@vueuse/core'
 import { inject, onBeforeUnmount, onMounted, provide, ref, type InjectionKey, type Ref } from 'vue'
 
@@ -150,10 +151,10 @@ export function useCharReveal(el: Ref<HTMLElement | undefined>) {
   })
 }
 
-/** The default logo (the MHB mark, served by the app itself): the `error` handler of a logo image */
+/** The default logo (the unified MHB mark): the `error` handler of a logo image */
 export function useDefaultLogo(event: Event) {
   const img = event.target as HTMLImageElement
-  if (!img.src.endsWith('/logo.svg')) img.src = '/logo.svg'
+  if (img.src !== BRAND_LOGO_URL) img.src = BRAND_LOGO_URL
 }
 
 /** What rises into place as it scrolls into view (the same list is hidden before hydration in microverse.css) */

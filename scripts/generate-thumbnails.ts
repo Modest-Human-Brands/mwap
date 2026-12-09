@@ -10,6 +10,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { FetchError, ofetch } from 'ofetch'
 import { chromium } from 'playwright-core'
 
+import { BRAND_LOGO_URL } from '../shared/utils/brand'
+
 const BASE_URL = process.env.THUMBNAIL_BASE_URL ?? 'http://localhost:3000'
 const OUTPUT_DIR = new URL('../public/templates/', import.meta.url)
 const SIZE = { width: 1440, height: 900 }
@@ -34,7 +36,7 @@ const brands: Record<string, unknown> = {
   },
   'portfolio-photographer-microverse': {
     name: 'Sample Studio',
-    logoUrl: `${BASE_URL}/logo.svg`,
+    logoUrl: BRAND_LOGO_URL,
     faviconUrl: icon('aperture', '#FB3737'),
     fontFamily: 'Oxanium',
     colors: { primary: '#CD2D2D', secondary: '#1A0B0B', accent: '#FB3737', background: '#090303', text: '#FFFFFF' },

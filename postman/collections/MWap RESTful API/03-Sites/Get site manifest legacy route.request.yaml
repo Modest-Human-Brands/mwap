@@ -1,0 +1,47 @@
+$kind: http-request
+name: 'Get site manifest legacy route'
+description: |-
+  The same manifest at the route earlier versions linked, `/api/site/:slug/manifest`. Kept so installed apps and old links keep working.
+order: 2510
+method: GET
+url: '{{baseUrl}}/api/site/:slug/manifest'
+pathVariables:
+  - key: slug
+    value: '{{siteSlug}}'
+headers:
+  - key: Accept
+    value: 'application/manifest+json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('is a web app manifest', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/manifest+json'))
+      pm.test('is cacheable at the edge', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('s-maxage=30, stale-while-revalidate=30'))
+      pm.test('matches Manifest schema', () => pm.response.to.have.jsonSchema({
+        type: 'object',
+        required: ['id', 'name', 'short_name', 'description', 'lang', 'start_url', 'scope', 'display', 'background_color', 'theme_color', 'icons'],
+        properties: {
+          display: { const: 'standalone' },
+          short_name: { type: 'string', maxLength: 12 },
+          background_color: { type: 'string', pattern: '^#[0-9a-f]{6}$' },
+          theme_color: { type: 'string', pattern: '^#[0-9a-f]{6}$' },
+          icons: { type: 'array', minItems: 3, items: { type: 'object', required: ['src', 'sizes', 'type', 'purpose'] } }
+        }
+      }))
+      pm.test('is scoped to the site, with a trailing slash', () => {
+        const manifest = pm.response.json()
+        const scope = '/' + pm.collectionVariables.get('siteSlug') + '/'
+        pm.expect(manifest.scope).to.eql(scope)
+        pm.expect(manifest.start_url).to.eql(scope)
+        pm.expect(manifest.id).to.eql(scope)
+      })
+      pm.test('has any 192, any 512 and maskable 512 icons of the site, at stable URLs', () => {
+        const manifest = pm.response.json()
+        pm.expect(manifest.icons.map((i) => i.sizes + ':' + i.purpose)).to.have.members(['192x192:any', '512x512:any', '512x512:maskable'])
+        manifest.icons.forEach((i) => {
+          pm.expect(i.src.startsWith(manifest.scope + '_pwa/')).to.be.true
+          pm.expect(i.src).to.not.match(/[?&](exp|sig|token)=/)
+        })
+      })
+      pm.test('uses the brand of the site, not MWap', () => pm.expect(pm.response.json().name).to.not.eql('MWap'))

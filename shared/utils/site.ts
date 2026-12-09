@@ -43,6 +43,19 @@ export const domainSchema = z
 /** GA4 measurement id of the property a site reports to */
 export const googleAnalyticsIdSchema = z.string().regex(/^G-[A-Z0-9]{6,12}$/, 'Expected a GA4 measurement id such as G-ABC123DEF4')
 
+/**
+ * How a site installs as an app. Everything is optional: a site without `pwa` is installable with its brand, and shows the install prompt.
+ * `enabled: false` turns the manifest, the service worker and the prompt off; `installPrompt: false` only hides the in-page prompt.
+ */
+export const pwaSchema = z.object({
+  enabled: z.boolean().default(true),
+  installPrompt: z.boolean().default(true),
+  /** Name under the icon on a home screen (the brand name, cut to 12 characters, when absent) */
+  shortName: z.string().min(1).max(12).optional(),
+  /** Color of the app's title bar; the brand background when absent */
+  themeColor: hexColor.optional(),
+})
+
 export const domainsSchema = z.array(domainSchema).max(10).default([])
 
 /** Organization that owns a site; sites without one belong to `default` */
@@ -60,6 +73,7 @@ export const siteSchema = z.object({
   data: z.union([contactSheetDataSchema, editorialDataSchema, signalDataSchema, microverseDataSchema]),
   domains: domainsSchema,
   googleAnalyticsId: googleAnalyticsIdSchema.optional(),
+  pwa: pwaSchema.optional(),
   /** The MDrive media the data references, by media id; written by the server when the site is saved, never by a client */
   media: z.record(z.string(), driveMediaSchema).optional(),
   /** The user (x-user-id) who created the site and who changed it last; sites saved before owners were recorded have neither */

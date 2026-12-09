@@ -1,0 +1,18 @@
+$kind: http-request
+name: 'Service worker on custom domain'
+description: |-
+  The service worker of the site at the root of its domain, scope `/`. Needs a production build.
+order: 7200
+method: GET
+url: '{{baseUrl}}/sw.js'
+headers:
+  - key: Accept
+    value: 'text/javascript'
+  - key: Host
+    value: '{{customDomain}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('has scope /', () => pm.expect(pm.response.headers.get('Service-Worker-Allowed')).to.eql('/'))

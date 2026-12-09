@@ -1,3 +1,4 @@
+import { BRAND_LOGO_URL } from '../../shared/utils/brand'
 import { sitePageImages, type SitemapImage } from './site-images'
 // Built-in example site, validated against the template schema; a stored site with the same slug takes precedence
 const SEED_UPDATED_AT = '2026-01-01T00:00:00.000Z'
@@ -8,8 +9,8 @@ const seeds: Record<string, SitePayload> = {
     templateId: 'portfolio-model-contact-sheet',
     brand: {
       name: 'Sample Model',
-      logoUrl: 'https://api.iconify.design/lucide/aperture.svg?color=%23FF3B1F&width=64&height=64',
-      faviconUrl: 'https://api.iconify.design/lucide/aperture.svg?color=%23FF3B1F',
+      logoUrl: BRAND_LOGO_URL,
+      faviconUrl: BRAND_LOGO_URL,
       fontFamily: 'Geist',
       colors: {
         primary: '#FF3B1F',

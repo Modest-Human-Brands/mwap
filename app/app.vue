@@ -19,7 +19,6 @@ useSeoMeta({
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
-  <LazyAppInstallPrompt hydrate-on-idle />
 </template>
 
 <style>

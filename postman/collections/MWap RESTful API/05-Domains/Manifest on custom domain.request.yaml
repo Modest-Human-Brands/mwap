@@ -1,0 +1,24 @@
+$kind: http-request
+name: 'Manifest on custom domain'
+description: |-
+  The Host header of the site created in 03-Sites serves its manifest at the root: `id`, `start_url` and `scope` are `/`, and the icons are at `/_pwa/...`.
+order: 7000
+method: GET
+url: '{{baseUrl}}/manifest.webmanifest'
+headers:
+  - key: Accept
+    value: 'application/manifest+json'
+  - key: Host
+    value: '{{customDomain}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('is scoped to the root of the domain', () => {
+        const manifest = pm.response.json()
+        pm.expect(manifest.scope).to.eql('/')
+        pm.expect(manifest.start_url).to.eql('/')
+        pm.expect(manifest.id).to.eql('/')
+        pm.expect(manifest.icons.every((i) => i.src.startsWith('/_pwa/'))).to.be.true
+      })

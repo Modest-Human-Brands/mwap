@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
     // The site is the caller's organization's, so it is not hidden: another user of it is told no
     assertOwner(existing, ownerIds)
 
-    const { templateId, brand, data, domains, googleAnalyticsId } = parseSiteInput(body, {}, { event, slug })
+    const { templateId, brand, data, domains, googleAnalyticsId, pwa } = parseSiteInput(body, {}, { event, slug })
     brand.fontFamily = await resolveFontFamily(brand.fontFamily)
     await assertDomainsFree(domains, slug, orgId)
     // Publish gate: only released MDrive media may be referenced; refused with the list of what is not
@@ -28,6 +28,7 @@ export default defineEventHandler(async (event) => {
       ...(Object.keys(resolved.media).length > 0 && { media: resolved.media }),
       domains,
       ...(googleAnalyticsId && { googleAnalyticsId }),
+      ...(pwa && { pwa }),
       ...(existing.createdBy && { createdBy: existing.createdBy }),
       updatedBy: userId,
       updatedAt: new Date().toISOString(),

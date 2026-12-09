@@ -63,24 +63,47 @@ An `image()` or `video()` field takes a plain URL, or a reference to a media of 
 - **Editor preview.** `POST /api/site/template/preview` resolves references to signed, expiring MDrive URLs, so unreleased media shows. The preview is never saved, and its answers carry `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store`.
 - **SEO.** Rendered images carry `width`, `height` and `alt` from `site.media`, and the sitemaps (`/api/__sitemap__/urls` and a custom domain's `/sitemap.xml`) list each page's images.
 
+### Installable sites (PWA)
+
+Every site installs on its own, as its own app, with no manifest or service worker of MWap's. Nothing is generated at build time per site; everything below is answered per request from the site's data, so a new or edited site is installable at once.
+
+| Route on the shared host       | Route on a custom domain | What                                                                                                    |
+| ------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `/<slug>/manifest.webmanifest` | `/manifest.webmanifest`  | web app manifest: name, short name, description, colors, `display: standalone`, `lang`, icons           |
+| `/<slug>/_pwa/<file>`          | `/_pwa/<file>`           | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180), `favicon-32.png` |
+| `/<slug>/sw.js`                | `/sw.js`                 | the site's service worker                                                                               |
+| `/api/site/<slug>/offline`     | same                     | the offline page, in the brand colors (precached by the worker)                                         |
+| `/api/site/<slug>/manifest`    | same                     | the same manifest, kept for older links                                                                 |
+
+- **Own install per site.** `id`, `start_url` and `scope` are `/<slug>/` (always with the trailing slash: `/a` would also take `/ab`) or `/` on a custom domain. Two sites on one host are two installs with their own scope, worker and caches. The routes 404 for an unknown slug or a site with `pwa.enabled: false`.
+- **Icons** are drawn on demand with sharp from `brand.logoUrl` (the favicon from `brand.faviconUrl`) on the brand background, with the artwork inside the safe zone for the maskable one and the Apple touch icon. A site without a usable logo (not an image, not a public https URL, over 4 MB, redirected) gets the unified Modest Human Brands logo (`BRAND_LOGO_URL`, `https://modesthumanbrands.com/logo.svg`); only if that cannot be fetched either does it get its monogram (initials, drawn as vector paths because the runtime image has no fonts) on the primary color. They are cached in memory per brand version; the URLs never change or expire, and the `ETag` changes with the brand.
+- **Service worker** (`app/pwa/site-sw.ts`, built by `@vite-pwa/nuxt` v2 with `strategies: 'build-sw'`, served per site with the site's slug, scope and version in front). Pages are network-first (4 s, then the cached copy, then the offline page); built assets, fonts and pictures from `/media/` are cache-first; `/api`, `/_preview`, the sitemap and video are never handled. Caches are named `mwap-<slug>-*`; a worker deletes only its own old versions. A new worker takes over by itself and pages are network-first, so nobody is stranded on an old version; the page asks the browser for a new worker whenever the tab becomes visible. A site that turns its PWA off unregisters the worker on the next visit.
+- **Head.** `<link rel="manifest">`, `apple-touch-icon`, a PNG favicon, `theme-color`, `application-name` and the `apple-mobile-web-app-*` tags, from `useSitePwaHead` (`app/composables/useSitePwa.ts`). iOS splash screens: iOS 16+ builds the splash from the manifest `background_color` and icon, so no per-device `apple-touch-startup-image` set is generated (a bitmap for every device size would be a fixed set of files per site).
+- **Install prompt.** `templates/_shared/InstallPrompt.vue`, rendered by `SiteRenderer` for every template (not in the editor preview). Chromium: captures `beforeinstallprompt`, shows an Install button, hides once installed (`display-mode: standalone`, `appinstalled`), and stays away for 30 days after "Not now". iOS: a hint to use Share, Add to Home Screen.
+- **Settings** (optional `pwa` on the site, accepted by `POST`/`PUT /api/site` and in the Notion JSON next to `brand`): `enabled` (default `true`), `installPrompt` (default `true`, hides only the in-page prompt), `shortName` (at most 12 characters, default the brand name cut to 12), `themeColor` (default the brand background).
+
+No new environment variables. `sharp` is a direct dependency now (it was only transitive). The service worker needs a production build (`bun run build`), it is not served by `nuxt dev`.
+
+**Test it.** Build and start the server, then open a site in Chrome. DevTools, Application tab: **Manifest** shows the identity, scope and icons (and the installability checks), **Service workers** shows `/<slug>/sw.js` at scope `/<slug>/`, **Storage** shows the `mwap-<slug>-*` caches. Tick **Offline** under Service workers and reload for the offline page. Lighthouse (the "Progressive Web App" checks, or Application, Manifest, Installability) must pass for each site; try two sites to see two separate installs. On a phone or a custom domain it needs https (localhost counts as secure).
+
 ## API
 
 The contract lives in the Postman collection `postman/collections/MWap RESTful API` (requests, examples and assertions).
 
-| Method | Path                                           | Notes                                                           |
-| ------ | ---------------------------------------------- | --------------------------------------------------------------- |
-| GET    | `/api/health`                                  | liveness                                                        |
-| GET    | `/api/site/template`, `/api/site/template/:id` | template catalog, schema and placeholders                       |
-| POST   | `/api/site/template/preview`                   | validate a payload and get rendered HTML (noindex, never saved) |
-| GET    | `/api/site`, `/api/site/:slug`                 | list (paginated, optional `?org=` filter) and read              |
-| POST   | `/api/site`                                    | create, needs `x-api-key`, `x-org-id` and `x-user-id`           |
-| PUT    | `/api/site/:slug`                              | replace, needs `x-api-key`, `x-org-id` and `x-user-id`          |
-| DELETE | `/api/site/:slug`                              | delete (204), needs `x-api-key`, `x-org-id` and `x-user-id`     |
-| GET    | `/api/site/:slug/manifest`                     | web app manifest generated from the brand                       |
-| GET    | `/api/site/template/preview/:token`            | HTML of a preview created by the `POST` above                   |
-| GET    | `/media/:kind/:slug`                           | released MDrive media on the site's own domain (proxy)          |
-| GET    | `/api/fonts`                                   | curated Google Fonts catalog                                    |
-| GET    | `/api/access`                                  | checks `x-api-key`, `x-org-id` and `x-user-id`; changes nothing |
+| Method | Path                                           | Notes                                                                    |
+| ------ | ---------------------------------------------- | ------------------------------------------------------------------------ |
+| GET    | `/api/health`                                  | liveness                                                                 |
+| GET    | `/api/site/template`, `/api/site/template/:id` | template catalog, schema and placeholders                                |
+| POST   | `/api/site/template/preview`                   | validate a payload and get rendered HTML (noindex, never saved)          |
+| GET    | `/api/site`, `/api/site/:slug`                 | list (paginated, optional `?org=` filter) and read                       |
+| POST   | `/api/site`                                    | create, needs `x-api-key`, `x-org-id` and `x-user-id`                    |
+| PUT    | `/api/site/:slug`                              | replace, needs `x-api-key`, `x-org-id` and `x-user-id`                   |
+| DELETE | `/api/site/:slug`                              | delete (204), needs `x-api-key`, `x-org-id` and `x-user-id`              |
+| GET    | `/api/site/:slug/manifest`                     | web app manifest of the site (pages link `/<slug>/manifest.webmanifest`) |
+| GET    | `/api/site/template/preview/:token`            | HTML of a preview created by the `POST` above                            |
+| GET    | `/media/:kind/:slug`                           | released MDrive media on the site's own domain (proxy)                   |
+| GET    | `/api/fonts`                                   | curated Google Fonts catalog                                             |
+| GET    | `/api/access`                                  | checks `x-api-key`, `x-org-id` and `x-user-id`; changes nothing          |
 
 Templates add their own reads under `/api/site/:slug/...`, for example `photos`, `videos`, `packages`, `episodes`, `blogs`, `live` and `team` for Microverse and `projects`, `experience`, `certificates`, `hackathons` and `open-source` for Signal, and a `POST .../contact` (and `.../newsletter` for developer templates) that relays a form to the site's `bookingEndpoint`. These answer 404 for a site that uses another template.
 

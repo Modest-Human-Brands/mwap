@@ -1,0 +1,24 @@
+$kind: http-request
+name: 'Get site icon 192'
+description: |-
+  The `icon-192.png` icon of the site, drawn on demand from its logo on the brand colors (the monogram on the primary color when the site has no usable logo). The URL is stable and nothing in it expires; the ETag changes when the brand does.
+order: 2520
+method: GET
+url: '{{baseUrl}}/:slug/_pwa/icon-192.png'
+pathVariables:
+  - key: slug
+    value: '{{siteSlug}}'
+headers:
+  - key: Accept
+    value: 'image/png'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200))
+      pm.test('is a PNG', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('image/png'))
+      pm.test('has a stable URL and revalidates with an ETag', () => {
+        pm.expect(pm.response.headers.get('ETag')).to.match(/^"[a-z0-9]+-icon-192\.png"$/)
+        pm.expect(pm.response.headers.get('Cache-Control')).to.include('public')
+      })
+      pm.test('is a PNG file', () => pm.expect(pm.response.stream.slice(0, 8).toString('hex')).to.eql('89504e470d0a1a0a'))

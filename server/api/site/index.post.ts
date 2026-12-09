@@ -2,7 +2,7 @@ export default defineEventHandler(async (event) => {
   const { orgId, userId } = await requireAccess(event)
 
   await limitBody(event)
-  const { slug, templateId, brand, data, domains, googleAnalyticsId } = parseSiteInput(await readBody(event), { slug: slugSchema }, { event })
+  const { slug, templateId, brand, data, domains, googleAnalyticsId, pwa } = parseSiteInput(await readBody(event), { slug: slugSchema }, { event })
   brand.fontFamily = await resolveFontFamily(brand.fontFamily)
 
   const site = await withSiteLock(async () => {
@@ -20,6 +20,7 @@ export default defineEventHandler(async (event) => {
       ...(Object.keys(resolved.media).length > 0 && { media: resolved.media }),
       domains,
       ...(googleAnalyticsId && { googleAnalyticsId }),
+      ...(pwa && { pwa }),
       createdBy: userId,
       updatedBy: userId,
       updatedAt: new Date().toISOString(),

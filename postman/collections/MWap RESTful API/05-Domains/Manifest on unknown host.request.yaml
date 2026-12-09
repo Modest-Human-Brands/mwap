@@ -1,0 +1,15 @@
+$kind: http-request
+name: 'Manifest on unknown host'
+description: |-
+  The shared host has no site at its root, so it has no root manifest: MWap itself is not installable.
+order: 7300
+method: GET
+url: '{{baseUrl}}/manifest.webmanifest'
+headers:
+  - key: Accept
+    value: 'application/json'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => pm.response.to.have.status(404))

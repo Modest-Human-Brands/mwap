@@ -21,6 +21,7 @@ const envelopeSchema = z.object({
   data: z.record(z.string(), z.unknown()).default({}),
   domains: domainsSchema,
   googleAnalyticsId: googleAnalyticsIdSchema.optional(),
+  pwa: pwaSchema.optional(),
 })
 
 /**
