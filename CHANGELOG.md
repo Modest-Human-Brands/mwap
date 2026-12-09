@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.0.20
+
+[compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.19...v0.0.20)
+
+### 🚀 Enhancements
+
+- **pwa:** Implement PWA support with offline page and service worker routes ([0be97da](https://github.com/Modest-Human-Brands/mwap/commit/0be97da))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.19
 
 [compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.18...v0.0.19)
