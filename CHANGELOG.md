@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.0.18
+
+[compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.17...v0.0.18)
+
+### 🚀 Enhancements
+
+- Add caching for request body to optimize subsequent reads ([377d1c8](https://github.com/Modest-Human-Brands/mwap/commit/377d1c8))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.17
 
 [compare changes](https://github.com/Modest-Human-Brands/mwap/compare/v0.0.16...v0.0.17)
