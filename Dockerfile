@@ -1,7 +1,7 @@
 # Nuxt modules (nuxt-og-image) need real Node APIs at build time; Bun is only used to install and to run the output
 FROM node:24-alpine AS builder
 
-COPY --from=oven/bun:1-alpine /usr/local/bin/bun /usr/local/bin/bun
+COPY --from=oven/bun:1-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 /usr/local/bin/bun /usr/local/bin/bun
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ ENV NUXT_MWAP_PUBLIC_SITE_URL=$SITE_URL
 
 RUN bun run build
 
-FROM oven/bun:1-alpine AS runner
+FROM oven/bun:1-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS runner
 
 ARG VERSION
 ARG BUILD_TIME
